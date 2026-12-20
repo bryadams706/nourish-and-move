@@ -530,6 +530,50 @@
       color: var(--muted);
       margin-bottom: 3px;
     }
+    .fbk-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .fbk-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fbk-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .fbk-btns {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+    }
+    button.fbk-pill {
+      padding: 4px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    button.fbk-pill.active-up {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    button.fbk-pill.active-down {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
   </style>
 </head>
 <body>
@@ -553,6 +597,7 @@
       </nav>
 
       <div class="hdr-tools">
+        <button type="button" class="icon-pill" id="btnJumpFeedback" title="Jump to Quick Feedback &amp; Feature Requests">💬 Feedback</button>
         <button type="button" class="icon-pill" id="btnThemeToggle" title="Switch Daylight / Evening Theme (Alt+M)">☀ Light</button>
         <button type="button" class="icon-pill" id="btnOpenSettings" title="Servings, Backup &amp; Share Plan">⚙ Plan &amp; Backup</button>
       </div>
@@ -579,6 +624,7 @@
           </div>
 
           <div id="todayMealsList" style="display:flex;flex-direction:column;gap:9px;"></div>
+          <div class="fbk-strip" data-fbk-mount="today_meals"></div>
         </div>
 
         <!-- Right Column: Today's Workout + Hydration & Gentle Daily Targets -->
@@ -599,6 +645,7 @@
               <button type="button" class="btn-pri" id="btnStartTodayWorkout" style="flex:1;">▶ Start Guided Timer</button>
               <button type="button" class="btn-sec" id="btnMarkTodayWoDone">✓ Done</button>
             </div>
+            <div class="fbk-strip" data-fbk-mount="today_move"></div>
           </div>
 
           <div class="card">
@@ -646,6 +693,7 @@
                 <button type="button" class="btn-sec" data-mood="tired">🌙 Low / Tired</button>
               </div>
             </div>
+            <div class="fbk-strip" data-fbk-mount="daily_checkins"></div>
           </div>
         </div>
       </div>
@@ -683,6 +731,7 @@
           </select>
           <span class="badge b-teal mono" id="menuIdeaBadge">Menu #0 (Balanced Classic)</span>
         </div>
+        <div class="fbk-strip" data-fbk-mount="week_plan"></div>
       </div>
 
       <div class="grid-equal" id="weekPlanGrid"></div>
@@ -709,6 +758,7 @@
           <input type="text" id="inpExtraGrocery" placeholder="Add extra household or grocery item (e.g., Almond milk, Paper towels, Dark chocolate)…" style="flex:1;min-width:220px;" />
           <button type="button" class="btn-sec" id="btnAddExtraGrocery">+ Add Item</button>
         </div>
+        <div class="fbk-strip" data-fbk-mount="grocery_aisles"></div>
       </div>
 
       <div class="grid-equal" id="groceryAislesGrid"></div>
@@ -764,6 +814,7 @@
           </div>
 
           <div id="woStepsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="fbk-strip" data-fbk-mount="workout_timer"></div>
         </div>
 
         <!-- Right: Weekly Movement Schedule & All 6 Routines -->
@@ -774,6 +825,32 @@
           </div>
           <div id="woLibraryList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== ALWAYS-AVAILABLE TESTING FEEDBACK & FEATURE REQUESTS (FBK-01) ==================== -->
+    <section id="feedbackHubCard" class="card" style="margin-top:16px;" aria-label="App Testing Feedback and Feature Requests">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div class="meal-type-lbl">QUICK TESTING FEEDBACK &amp; WISH LIST</div>
+          <h2 style="font-size:16px;">What Do You Love vs. Want Changed?</h2>
+          <div style="font-size:12px;color:var(--muted);">
+            Tap <strong>👍 Keep</strong> or <strong>👎 Tweak</strong> on any section above, jot any wish-list ideas below, and send to Bryan in 2 taps!
+          </div>
+        </div>
+        <span class="badge b-teal mono" id="fbkSummaryBadge">0 Votes • Ready</span>
+      </div>
+
+      <div>
+        <label class="fld-lbl" for="inpFeatureRequest">Feature Request or Recipe / Workout Wish</label>
+        <textarea id="inpFeatureRequest" rows="2" placeholder="e.g., Add slow-cooker Sunday meals, favorite smoothie swap, bigger timer buttons, or anything to add/remove…"></textarea>
+      </div>
+
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn-pri" id="btnShareFeedback">📤 Send Feedback (Text / Share)</button>
+        <button type="button" class="btn-sec" id="btnEmailFeedback">✉ Email Bryan</button>
+        <button type="button" class="btn-sec" id="btnCopyFeedback">📋 Copy Summary</button>
+        <button type="button" class="btn-sec" id="btnClearFeedback" style="color:var(--muted);">↺ Clear Votes</button>
       </div>
     </section>
   </main>
@@ -1370,7 +1447,10 @@
         moodByDay: ["", "", "", "", "", "", ""],
         grocChecks: {},
         extraGroceries: [],
-        customRecipes: []
+        customRecipes: [],
+        feedbackVotes: {},
+        feedbackNotes: {},
+        featureRequestText: ""
       };
     }
 
@@ -1513,6 +1593,141 @@
           src.start(0);
         });
       } catch (_) {}
+    }
+
+    // ---- SISO Brick 5: Per-Section Thumbs + Feature Request Chiral16 Codec (FBK-01) ----
+    var FEEDBACK_SECTIONS = [
+      { id: "today_meals", label: "Today's Meals & Busy Pivot" },
+      { id: "today_move", label: "Today's Movement Card" },
+      { id: "daily_checkins", label: "Hydration & Nutrition Check-Ins" },
+      { id: "week_plan", label: "7-Day Meal Plan & Shuffle" },
+      { id: "grocery_aisles", label: "Aisle-Sorted Grocery List" },
+      { id: "workout_timer", label: "Guided Workout Timer" }
+    ];
+
+    function encodeFeedbackSealPacket(votesObj, notesObj, featureTxt) {
+      var vMap = votesObj || {};
+      var nMap = notesObj || {};
+      var word16 = 0;
+      var hasNotes = 0;
+      for (var i = 0; i < FEEDBACK_SECTIONS.length; i++) {
+        var sid = FEEDBACK_SECTIONS[i].id;
+        var v = vMap[sid] || 0;
+        var code2 = v === 1 ? 1 : (v === -1 ? 2 : 0);
+        word16 |= (code2 << (i * 2));
+        if (nMap[sid] && String(nMap[sid]).trim()) hasNotes = 1;
+      }
+      if (hasNotes) word16 |= (1 << 12);
+      if (featureTxt && String(featureTxt).trim()) word16 |= (1 << 13);
+      var pay = new Uint8Array(2);
+      pay[0] = (word16 >>> 8) & 255;
+      pay[1] = word16 & 255;
+      var tag = crc16Chiral(pay);
+      var full = new Uint8Array(4);
+      full[0] = pay[0];
+      full[1] = pay[1];
+      full[2] = (tag >>> 8) & 255;
+      full[3] = tag & 255;
+      var out = "FBK1";
+      for (var b = 0; b < 4; b++) out += (full[b] & 255).toString(16).toUpperCase().padStart(2, "0");
+      return out;
+    }
+
+    function decodeAndHealFeedbackSealPacket(codeStr) {
+      var s = String(codeStr || "").trim().replace(/^FBK1/i, "").replace(/[^0-9A-Fa-f]/g, "");
+      if (s.length !== 8) throw new Error("Feedback code must be 8 hex digits");
+      var bytes = new Uint8Array(4);
+      for (var i = 0; i < 4; i++) bytes[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
+      function ok(buf) {
+        return crc16Chiral(buf.subarray(0, 2)) === (((buf[2] << 8) | buf[3]) & 65535);
+      }
+      var healedBit = -1;
+      if (!ok(bytes)) {
+        for (var bit = 0; bit < 32; bit++) {
+          bytes[bit >>> 3] ^= (1 << (7 - (bit & 7)));
+          if (ok(bytes)) { healedBit = bit; break; }
+          bytes[bit >>> 3] ^= (1 << (7 - (bit & 7)));
+        }
+        if (healedBit < 0) throw new Error("Unrecoverable feedback tag");
+      }
+      var word16 = ((bytes[0] << 8) | bytes[1]) & 65535;
+      var votes = {};
+      for (var k = 0; k < FEEDBACK_SECTIONS.length; k++) {
+        var c2 = (word16 >>> (k * 2)) & 3;
+        votes[FEEDBACK_SECTIONS[k].id] = c2 === 1 ? 1 : (c2 === 2 ? -1 : 0);
+      }
+      return {
+        votes: votes,
+        hasNotes: Boolean(word16 & (1 << 13 - 1)),
+        hasFeature: Boolean(word16 & (1 << 13)),
+        healedBit: healedBit
+      };
+    }
+
+    function formatFeedbackSummaryText() {
+      var votes = state.feedbackVotes || {};
+      var notes = state.feedbackNotes || {};
+      var feat = String(state.featureRequestText || "").trim();
+      var keeps = [];
+      var tweaks = [];
+      for (var i = 0; i < FEEDBACK_SECTIONS.length; i++) {
+        var sec = FEEDBACK_SECTIONS[i];
+        var v = votes[sec.id] || 0;
+        var nt = String(notes[sec.id] || "").trim();
+        if (v === 1) keeps.push(sec.label + (nt ? (" (" + nt + ")") : ""));
+        else if (v === -1) tweaks.push(sec.label + (nt ? (" — " + nt) : ""));
+        else if (nt) tweaks.push(sec.label + " (Note: " + nt + ")");
+      }
+      var seal = encodeFeedbackSealPacket(votes, notes, feat);
+      var lines = [
+        "[FBK-NOURISH] Nourish & Move Feedback (" + seal + ")",
+        "Keep (+): " + (keeps.length ? keeps.join("; ") : "None marked yet"),
+        "Tweak (-): " + (tweaks.length ? tweaks.join("; ") : "None marked yet"),
+        "Feature / Idea: " + (feat || "None")
+      ];
+      return lines.join("\n");
+    }
+
+    function renderFeedbackControls() {
+      var votes = state.feedbackVotes || {};
+      var notes = state.feedbackNotes || {};
+      var upCnt = 0, downCnt = 0;
+      var mounts = document.querySelectorAll("[data-fbk-mount]");
+      for (var i = 0; i < mounts.length; i++) {
+        var el = mounts[i];
+        var sid = el.getAttribute("data-fbk-mount") || "";
+        var v = votes[sid] || 0;
+        if (v === 1) upCnt++;
+        else if (v === -1) downCnt++;
+        var secTitle = sid;
+        for (var k = 0; k < FEEDBACK_SECTIONS.length; k++) {
+          if (FEEDBACK_SECTIONS[k].id === sid) { secTitle = FEEDBACK_SECTIONS[k].label; break; }
+        }
+        var curNote = String(notes[sid] || "").replace(/"/g, "&quot;");
+        el.innerHTML =
+          '<div class="fbk-row">' +
+            '<span class="fbk-lbl">Section feedback:</span>' +
+            '<div class="fbk-btns">' +
+              '<button type="button" class="fbk-pill' + (v === 1 ? " active-up" : "") + '" data-fbk-sec="' + sid + '" data-fbk-dir="up" title="Keep ' + secTitle + '">👍 Keep</button>' +
+              '<button type="button" class="fbk-pill' + (v === -1 ? " active-down" : "") + '" data-fbk-sec="' + sid + '" data-fbk-dir="down" title="Change or remove ' + secTitle + '">👎 Tweak</button>' +
+            '</div>' +
+          '</div>' +
+          (v === -1
+            ? ('<div><input type="text" data-fbk-note="' + sid + '" value="' + curNote + '" placeholder="Optional: what should change or go away here?" style="font-size:12px;padding:6px 9px;" /></div>')
+            : '');
+      }
+      var feat = String(state.featureRequestText || "").trim();
+      var inpF = $("inpFeatureRequest");
+      if (inpF && document.activeElement !== inpF) {
+        inpF.value = state.featureRequestText || "";
+      }
+      var seal = encodeFeedbackSealPacket(votes, notes, feat);
+      var totVotes = upCnt + downCnt;
+      setText("fbkSummaryBadge", upCnt + " Keep • " + downCnt + " Tweak" + (feat ? " • +Idea" : "") + " • " + seal);
+      var jumpBtn = $("btnJumpFeedback");
+      if (jumpBtn) {
+        jumpBtn.textContent = totVotes > 0 || feat ? ("💬 Feedback (" + (totVotes + (feat ? 1 : 0)) + ")") : "💬 Feedback";
+      }
     }
 
     // ---- SISO Brick 4: Integer Grocery Aggregator ----
@@ -2004,6 +2219,7 @@
       renderMealsTab();
       renderGroceryTab();
       renderWorkoutsTab();
+      renderFeedbackControls();
       if ($("inpShareCode")) $("inpShareCode").value = encodePlanSharePacket(state);
     }
 
@@ -2419,6 +2635,92 @@
       showToast("Cleared checkmarks for a fresh new week!");
     });
 
+    // ---- Wire Per-Section Thumbs + Feature Request Controls (FBK-01 Option 1) ----
+    document.querySelector("main.wrap").addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("button[data-fbk-sec]") : null;
+      if (!btn) return;
+      var sid = btn.getAttribute("data-fbk-sec");
+      var dir = btn.getAttribute("data-fbk-dir");
+      if (!state.feedbackVotes || typeof state.feedbackVotes !== "object") state.feedbackVotes = {};
+      var want = dir === "up" ? 1 : -1;
+      state.feedbackVotes[sid] = (state.feedbackVotes[sid] === want) ? 0 : want;
+      saveState();
+      renderFeedbackControls();
+    });
+
+    document.querySelector("main.wrap").addEventListener("input", function (e) {
+      var inp = e.target;
+      if (!inp || !inp.getAttribute) return;
+      var sid = inp.getAttribute("data-fbk-note");
+      if (!sid) return;
+      if (!state.feedbackNotes || typeof state.feedbackNotes !== "object") state.feedbackNotes = {};
+      state.feedbackNotes[sid] = inp.value || "";
+      saveState();
+      var votes = state.feedbackVotes || {};
+      var feat = String(state.featureRequestText || "").trim();
+      var upCnt = 0, downCnt = 0;
+      for (var k = 0; k < FEEDBACK_SECTIONS.length; k++) {
+        var v = votes[FEEDBACK_SECTIONS[k].id] || 0;
+        if (v === 1) upCnt++; else if (v === -1) downCnt++;
+      }
+      setText("fbkSummaryBadge", upCnt + " Keep • " + downCnt + " Tweak" + (feat ? " • +Idea" : "") + " • " + encodeFeedbackSealPacket(votes, state.feedbackNotes, feat));
+    });
+
+    $("inpFeatureRequest").addEventListener("input", function () {
+      state.featureRequestText = $("inpFeatureRequest").value || "";
+      saveState();
+      renderFeedbackControls();
+    });
+
+    $("btnJumpFeedback").addEventListener("click", function () {
+      var card = $("feedbackHubCard");
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      if ($("inpFeatureRequest")) $("inpFeatureRequest").focus();
+    });
+
+    function openMailtoFeedback(txt) {
+      var subj = encodeURIComponent("[FBK-NOURISH] Nourish & Move Feedback");
+      var body = encodeURIComponent(txt);
+      root.location.href = "mailto:bryadams706@gmail.com?subject=" + subj + "&body=" + body;
+    }
+
+    $("btnShareFeedback").addEventListener("click", function () {
+      var txt = formatFeedbackSummaryText();
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        navigator.share({ title: "[FBK-NOURISH] Nourish & Move Feedback", text: txt }).then(function () {
+          showToast("Thanks! Feedback shared ✓");
+        }, function () {});
+      } else if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt);
+        showToast("Feedback copied! Opening email draft…");
+        openMailtoFeedback(txt);
+      } else {
+        openMailtoFeedback(txt);
+      }
+    });
+
+    $("btnEmailFeedback").addEventListener("click", function () {
+      openMailtoFeedback(formatFeedbackSummaryText());
+    });
+
+    $("btnCopyFeedback").addEventListener("click", function () {
+      var txt = formatFeedbackSummaryText();
+      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt);
+      }
+      showToast("Copied feedback summary to clipboard ✓");
+    });
+
+    $("btnClearFeedback").addEventListener("click", function () {
+      state.feedbackVotes = {};
+      state.feedbackNotes = {};
+      state.featureRequestText = "";
+      if ($("inpFeatureRequest")) $("inpFeatureRequest").value = "";
+      saveState();
+      renderFeedbackControls();
+      showToast("Cleared feedback votes & notes");
+    });
+
     root.addEventListener("keydown", function (e) {
       var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
       if (e.key === "Escape") {
@@ -2469,8 +2771,22 @@
         return { allOk: false, count: 4 };
       }
       var b4 = splitWeeklyEffortBudget(140);
-      if (b4[0] + b4[1] + b4[2] + b4[3] !== 140) return { allOk: false, count: 4 };
-      return { allOk: true, count: 4 };
+      if (b4[0] + b4[1] + b4[2] + b4[3] !== 140) return { allOk: false, count: 5 };
+      // 4. Verify FBK-01 32-bit Chiral16 feedback seal + 32/32 1-bit self-healing
+      var fbkHex = encodeFeedbackSealPacket({ today_meals: 1, grocery_aisles: 1, daily_checkins: -1 }, { daily_checkins: "test" }, "slow cooker");
+      var fbkRaw = new Uint8Array(4);
+      for (var fb = 0; fb < 4; fb++) fbkRaw[fb] = parseInt(fbkHex.slice(4 + fb * 2, 6 + fb * 2), 16);
+      for (var fbit = 0; fbit < 32; fbit++) {
+        var fMut = new Uint8Array(fbkRaw);
+        fMut[fbit >>> 3] ^= (1 << (7 - (fbit & 7)));
+        var fStr = "FBK1";
+        for (var fk = 0; fk < 4; fk++) fStr += fMut[fk].toString(16).toUpperCase().padStart(2, "0");
+        var fDec = decodeAndHealFeedbackSealPacket(fStr);
+        if (fDec.healedBit !== fbit || fDec.votes.today_meals !== 1 || fDec.votes.daily_checkins !== -1 || !fDec.hasNotes || !fDec.hasFeature) {
+          return { allOk: false, count: 5 };
+        }
+      }
+      return { allOk: true, count: 5 };
     };
 
     // Boot
