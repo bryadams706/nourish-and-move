@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nourish &amp; Move" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Nourish &amp; Move — Weekly Family Meals, Auto Grocery List &amp; Flexible Home Fitness</title>
+  <meta name="description" content="Private, offline-ready weekly meal planner (20-30 min whole-food high-protein meals), auto-generated aisle-sorted grocery list, and flexible 20-35 min home &amp; walking workouts." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M18 38c0-12 10-22 26-22 0 16-10 26-26 26z' fill='%2399f6e4'/%3E%3Cpath d='M18 44c8-8 16-14 26-18' stroke='%23042f2e' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f7f8f6;
+      --panel: #ffffff;
+      --panel2: #f0f4f1;
+      --panel3: #e6ede9;
+      --ink: #1e293b;
+      --strong: #0f172a;
+      --muted: #526071;
+      --border: #d5dfd9;
+      --teal: #0f766e;
+      --teal-bg: #ccfbf188;
+      --teal-bd: #0f766e55;
+      --emerald: #059669;
+      --emerald-bg: #d1fae599;
+      --amber: #b45309;
+      --amber-bg: #fef3c7aa;
+      --coral: #be123c;
+      --coral-bg: #ffe4e6aa;
+      --plum: #6d28d9;
+      --plum-bg: #ede9feaa;
+      --pri: #0f766e;
+      --pri-ink: #ffffff;
+      --shadow: 0 4px 14px #0f172a0f;
+    }
+    body.theme-dark {
+      --bg: #0b1215;
+      --panel: #121d21;
+      --panel2: #18262c;
+      --panel3: #203239;
+      --ink: #e2e8f0;
+      --strong: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263b44;
+      --teal: #2dd4bf;
+      --teal-bg: #134e4a88;
+      --teal-bd: #2dd4bf66;
+      --emerald: #34d399;
+      --emerald-bg: #064e3b88;
+      --amber: #fbbf24;
+      --amber-bg: #78350f66;
+      --coral: #fb7185;
+      --coral-bg: #88133766;
+      --plum: #c4b5fd;
+      --plum-bg: #4c1d9566;
+      --pri: #0d9488;
+      --pri-ink: #ffffff;
+      --shadow: 0 6px 18px #00000055;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 150%;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .hidden { display: none !important; }
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 13px;
+    }
+    button { cursor: pointer; }
+
+    /* Sticky Mobile-Safe Command & Navigation Header */
+    header.app-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .hdr-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--pri);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--strong);
+      line-height: 120%;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 120%;
+    }
+    nav.main-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    button.nav-tab {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 140ms ease;
+    }
+    button.nav-tab.active {
+      background: var(--pri);
+      border-color: var(--pri);
+      color: var(--pri-ink);
+    }
+    .hdr-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button.icon-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--strong);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    @media (max-width: 760px) {
+      nav.main-tabs {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      button.nav-tab {
+        padding: 8px 4px;
+        text-align: center;
+        font-size: 12px;
+      }
+    }
+
+    main.wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px 64px;
+    }
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    button.day-pill {
+      padding: 7px 2px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    button.day-pill.active {
+      background: var(--pri);
+      border-color: var(--pri);
+      color: #ffffff;
+    }
+    button.day-pill .day-dot {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 85%;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 14px;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .subcard {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--strong);
+      line-height: 130%;
+    }
+    h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--strong);
+      line-height: 130%;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-teal { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-bd); }
+    .b-em { background: var(--emerald-bg); color: var(--emerald); }
+    .b-amb { background: var(--amber-bg); color: var(--amber); }
+    .b-cor { background: var(--coral-bg); color: var(--coral); }
+    .b-plum { background: var(--plum-bg); color: var(--plum); }
+
+    .btn-pri {
+      background: var(--pri);
+      color: var(--pri-ink);
+      border: 1px solid var(--pri);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-weight: 700;
+    }
+    .btn-sec {
+      background: var(--panel);
+      color: var(--strong);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-weight: 600;
+    }
+    .btn-sec.done {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    .btn-gentle {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .btn-gentle.active {
+      background: var(--amber);
+      color: #ffffff;
+    }
+
+    .meal-slot-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .meal-slot-card.checked {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+    .meal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meal-type-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--teal);
+    }
+    .meal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--strong);
+      margin-top: 1px;
+    }
+    .meal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .recipe-drawer {
+      margin-top: 5px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    /* Progress & Hydration Bars */
+    .prog-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 99px;
+      background: var(--panel3);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--pri);
+      border-radius: 99px;
+      transition: width 180ms ease;
+    }
+    .water-cups {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+    button.cup-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    button.cup-btn.filled {
+      background: var(--teal-bg);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    /* Weekly Meal Plan Grid */
+    .week-day-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .week-slot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+    }
+
+    /* Grocery Aisle List */
+    .aisle-box {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .groc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .groc-item:last-child { border-bottom: 0; }
+    .groc-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      accent-color: var(--pri);
+      cursor: pointer;
+    }
+    .groc-item.done-item .groc-lbl {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Guided Workout Timer */
+    .timer-stage {
+      background: var(--panel2);
+      border: 2px solid var(--teal-bd);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .timer-clock {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--strong);
+      line-height: 110%;
+      margin: 6px 0;
+    }
+    .ex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+    }
+    .ex-row.active-ex {
+      border-color: var(--pri);
+      background: var(--teal-bg);
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #0f172a99;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    #toastBox {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--strong);
+      color: var(--panel);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--strong);
+    }
+    label.fld-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBox"></div>
+
+  <header class="app-hdr">
+    <div class="hdr-wrap">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">✿</div>
+        <div>
+          <div class="brand-title">Nourish &amp; Move</div>
+          <div class="brand-sub" id="hdrSubSummary">Quick Whole-Food Meals • Auto Grocery • Flexible Fitness</div>
+        </div>
+      </div>
+
+      <nav class="main-tabs" aria-label="Program Sections">
+        <button type="button" class="nav-tab active" data-tab="today" id="tabBtnToday">1. Today</button>
+        <button type="button" class="nav-tab" data-tab="meals" id="tabBtnMeals">2. Meal Plan</button>
+        <button type="button" class="nav-tab" data-tab="grocery" id="tabBtnGrocery">3. Grocery</button>
+        <button type="button" class="nav-tab" data-tab="workouts" id="tabBtnWorkouts">4. Workouts</button>
+      </nav>
+
+      <div class="hdr-tools">
+        <button type="button" class="icon-pill" id="btnThemeToggle" title="Switch Daylight / Evening Theme (Alt+M)">☀ Light</button>
+        <button type="button" class="icon-pill" id="btnOpenSettings" title="Servings, Backup &amp; Share Plan">⚙ Plan &amp; Backup</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 7-Day Selector Bar (Shared Context Across Today & Weekly Planning) -->
+    <div class="day-strip" id="dayStripBar" role="tablist" aria-label="Day of Week"></div>
+
+    <!-- ==================== TAB 1: TODAY DASHBOARD ==================== -->
+    <section id="sec-today">
+      <div class="grid-2">
+        <!-- Left Column: Today's Meals -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 id="todayHeading">Monday's Meals &amp; Nourishment</h2>
+              <div style="font-size:12px;color:var(--muted);" id="todayNutritionLine">Planned: 128g Protein • 31g Fiber • All 25 min or less</div>
+            </div>
+            <button type="button" id="btnGentleDay" class="btn-gentle" title="Busy or low-energy day? Swaps dinner to a 15-min 1-pan lifesaver &amp; workout to a 15-min gentle walk + stretch">
+              ☕ Busy / Low-Energy Pivot
+            </button>
+          </div>
+
+          <div id="todayMealsList" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+
+        <!-- Right Column: Today's Workout + Hydration & Gentle Daily Targets -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" id="todayWorkoutCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div class="meal-type-lbl">TODAY'S MOVEMENT</div>
+                <h2 id="todayWoTitle">Full-Body Strength &amp; Core A</h2>
+              </div>
+              <span class="badge b-teal" id="todayWoDurBadge">28 min</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted);" id="todayWoDesc">
+              Dumbbells + mat • Joint-friendly compound strength + core stability.
+            </div>
+            <div id="todayWoPreview" class="subcard" style="font-size:12px;display:flex;flex-direction:column;gap:4px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-pri" id="btnStartTodayWorkout" style="flex:1;">▶ Start Guided Timer</button>
+              <button type="button" class="btn-sec" id="btnMarkTodayWoDone">✓ Done</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <h2>Simple Daily Check-Ins</h2>
+              <span class="badge b-em" id="dailyStreakBadge">0 Check-Ins This Week</span>
+            </div>
+
+            <!-- Hydration 8 Glasses -->
+            <div class="subcard">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="font-size:13px;color:var(--strong);">💧 Water &amp; Hydration</strong>
+                <span class="mono" style="font-size:12px;font-weight:700;color:var(--teal);" id="waterCountLbl">0 / 8 glasses (64 oz)</span>
+              </div>
+              <div class="water-cups" id="waterCupsGrid"></div>
+            </div>
+
+            <!-- Protein & Plants Visual Bars (Auto-Updated as Meals Check Off!) -->
+            <div class="subcard" style="display:flex;flex-direction:column;gap:8px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                  <strong>🍳 Protein Anchor (Steady Energy &amp; Muscle Tone)</strong>
+                  <span class="mono" id="protProgLbl" style="color:var(--teal);font-weight:700;">0 / 105g</span>
+                </div>
+                <div class="prog-track"><div class="prog-fill" id="protProgBar" style="width:0%;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                  <strong>🥦 Colorful Plants &amp; Fiber</strong>
+                  <span class="mono" id="fibProgLbl" style="color:var(--emerald);font-weight:700;">0 / 28g</span>
+                </div>
+                <div class="prog-track"><div class="prog-fill" id="fibProgBar" style="width:0%;background:var(--emerald);"></div></div>
+              </div>
+              <div style="font-size:11px;color:var(--muted);">
+                Tip: Check off meals on the left as you enjoy them—your protein and fiber update automatically with zero gram-counting stress!
+              </div>
+            </div>
+
+            <!-- Daily Energy Check-In -->
+            <div class="subcard">
+              <div style="font-size:12px;font-weight:700;color:var(--strong);margin-bottom:6px;">How is your energy feeling today?</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;" id="energyMoodBar">
+                <button type="button" class="btn-sec" data-mood="strong">✨ Energized</button>
+                <button type="button" class="btn-sec" data-mood="steady">🌿 Steady</button>
+                <button type="button" class="btn-sec" data-mood="tired">🌙 Low / Tired</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 7-DAY MEAL PLANNER & RECIPE LIBRARY ==================== -->
+    <section id="sec-meals" class="hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2>7-Day Quick Whole-Food &amp; High-Protein Meal Plan</h2>
+            <div style="font-size:12px;color:var(--muted);">
+              20–30 min family-friendly recipes • Tap <strong>Swap</strong> on any slot to pick from the library or shuffle fresh ideas with 1-tap undo.
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-sec" id="btnMenuPrev" title="Undo shuffle back to exact previous weekly menu">◀ Undo Shuffle</button>
+            <button type="button" class="btn-pri" id="btnMenuNext" title="Generate a fresh balanced 7-day menu">↻ Shuffle Week</button>
+            <button type="button" class="btn-sec" id="btnOpenCustomRecipe">+ Add Family Recipe</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:4px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">Quick Filter / Focus:</span>
+          <select id="selDietFilter" style="width:auto;min-width:210px;">
+            <option value="all" selected>All Balanced Whole-Food Recipes (28+)</option>
+            <option value="fast20">Express 20 Min or Less Only</option>
+            <option value="gf">Gluten-Free Friendly</option>
+            <option value="df">Dairy-Free Friendly / Easy Swap</option>
+          </select>
+          <select id="selServingsScale" style="width:auto;min-width:185px;">
+            <option value="4" selected>Grocery Scale: Family (4 Servings)</option>
+            <option value="2">Grocery Scale: Couple (2 Servings)</option>
+            <option value="1">Grocery Scale: Solo (1 Serving)</option>
+          </select>
+          <span class="badge b-teal mono" id="menuIdeaBadge">Menu #0 (Balanced Classic)</span>
+        </div>
+      </div>
+
+      <div class="grid-equal" id="weekPlanGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: AUTO-GENERATED AISLE GROCERY LIST ==================== -->
+    <section id="sec-grocery" class="hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2>Auto-Generated Grocery List (Sorted by Aisle)</h2>
+            <div style="font-size:12px;color:var(--muted);" id="grocSubtitle">
+              Combined from your 7-day meal plan • Tap items as you shop!
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-pri" id="btnCopyGrocery">📋 Copy Shopping List</button>
+            <button type="button" class="btn-sec" id="btnToggleHideChecked">Hide Checked: Off</button>
+            <button type="button" class="btn-sec" id="btnClearGroceryChecks">Uncheck All</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="inpExtraGrocery" placeholder="Add extra household or grocery item (e.g., Almond milk, Paper towels, Dark chocolate)…" style="flex:1;min-width:220px;" />
+          <button type="button" class="btn-sec" id="btnAddExtraGrocery">+ Add Item</button>
+        </div>
+      </div>
+
+      <div class="grid-equal" id="groceryAislesGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 4: FLEXIBLE HOME + WALKING WORKOUTS & GUIDED TIMER ==================== -->
+    <section id="sec-workouts" class="hidden">
+      <div class="grid-2">
+        <!-- Left: Active Guided Workout & Step-by-Step Interval Timer -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <div class="meal-type-lbl">GUIDED WORKOUT &amp; INTERVAL PLAYER</div>
+              <h2 id="woActiveTitle">Full-Body Strength &amp; Core A</h2>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="icon-pill" id="btnToggleSound">🔔 Chime: On</button>
+              <span class="badge b-teal" id="woTotalMinBadge">28 min</span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <div style="flex:1;min-width:170px;">
+              <label class="fld-lbl" for="selWoFreq">Weekly Rhythm</label>
+              <select id="selWoFreq">
+                <option value="3">3 Days/Wk (Strength + Walk Starter)</option>
+                <option value="4" selected>4 Days/Wk (Balanced Strength + Walk)</option>
+                <option value="5">5 Days/Wk (Active Strength, Walk &amp; Sculpt)</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:170px;">
+              <label class="fld-lbl" for="selWoGear">Equipment Available</label>
+              <select id="selWoGear">
+                <option value="db" selected>Dumbbells + Bands + Mat</option>
+                <option value="bw">Bodyweight Only (No Gear / Travel)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="timer-stage">
+            <div class="badge b-em" id="timerPhaseBadge">Ready — Step 1 of 6</div>
+            <div style="font-size:17px;font-weight:800;color:var(--strong);margin-top:6px;" id="timerExName">Warm-Up Mobility &amp; Arm Circles</div>
+            <div style="font-size:13px;color:var(--muted);min-height:20px;" id="timerExCue">Gentle shoulder rolls, hip hinges, and bodyweight squats to warm joints.</div>
+            <div class="timer-clock mono" id="timerClockReadout">03:00</div>
+            <div class="prog-track" style="margin:8px 0 12px;"><div class="prog-fill" id="timerProgFill" style="width:0%;"></div></div>
+            <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap;">
+              <button type="button" class="btn-sec" id="btnTimerPrev">◀ Prev</button>
+              <button type="button" class="btn-pri" id="btnTimerPlayPause" style="min-width:128px;">▶ Start Timer</button>
+              <button type="button" class="btn-sec" id="btnTimerNext">Next ▶</button>
+              <button type="button" class="btn-sec" id="btnTimerPlus15">+15s</button>
+              <button type="button" class="btn-sec" id="btnTimerReset">↺ Reset</button>
+            </div>
+          </div>
+
+          <div id="woStepsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <!-- Right: Weekly Movement Schedule & All 6 Routines -->
+        <div class="card">
+          <h2>Weekly Movement Mix &amp; Session Library</h2>
+          <div style="font-size:12px;color:var(--muted);">
+            Alternates strength, brisk walking, and joint-friendly mobility so muscles recover cleanly without burnout. Tap any session below to load it into the timer.
+          </div>
+          <div id="woLibraryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== RECIPE PICKER MODAL ==================== -->
+  <div id="swapModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="swapModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+        <h2 id="swapModalTitle">Choose a Recipe</h2>
+        <button type="button" class="btn-sec" id="btnCloseSwapModal">Close</button>
+      </div>
+      <div id="swapRecipesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD CUSTOM FAMILY RECIPE MODAL ==================== -->
+  <div id="customRecipeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="custRecTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 id="custRecTitle">Add a Family Favorite Recipe</h2>
+        <button type="button" class="btn-sec" id="btnCloseCustomModal">Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div>
+          <label class="fld-lbl" for="inpCustName">Recipe Title</label>
+          <input type="text" id="inpCustName" placeholder="e.g., Mom's Sheet-Pan Fajitas" />
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div>
+            <label class="fld-lbl" for="selCustSlot">Meal Type</label>
+            <select id="selCustSlot">
+              <option value="dinner" selected>Dinner</option>
+              <option value="lunch">Lunch</option>
+              <option value="breakfast">Breakfast</option>
+              <option value="snack">Snack</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl" for="inpCustPrep">Prep (min)</label>
+            <input type="number" id="inpCustPrep" value="25" min="2" max="90" />
+          </div>
+          <div>
+            <label class="fld-lbl" for="inpCustProt">Protein (g)</label>
+            <input type="number" id="inpCustProt" value="34" min="2" max="90" />
+          </div>
+        </div>
+        <div>
+          <label class="fld-lbl" for="inpCustIngs">Ingredients for Grocery List (comma-separated)</label>
+          <textarea id="inpCustIngs" rows="2" placeholder="Chicken breast, Bell peppers, Onion, Fajita seasoning, Tortillas"></textarea>
+        </div>
+        <div>
+          <label class="fld-lbl" for="inpCustSteps">Quick Cooking Note</label>
+          <textarea id="inpCustSteps" rows="2" placeholder="Slice chicken and peppers, toss with oil + spices, roast at 425 F for 20 min."></textarea>
+        </div>
+        <button type="button" class="btn-pri" id="btnSaveCustomRecipe">Save &amp; Add to Today's Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PLAN SETTINGS, BACKUP & SHARE MODAL ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 id="settingsTitle">PlanTargets, Private Backup &amp; Home Screen Tip</h2>
+        <button type="button" class="btn-sec" id="btnCloseSettings">Close</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div class="subcard">
+          <h3>📱 Install on Phone Home Screen</h3>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+            <strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> icon → <strong>Add to Home Screen</strong>.<br />
+            <strong>Android (Chrome):</strong> Tap the <strong>⋮ Menu</strong> → <strong>Add to Home screen / Install app</strong>.<br />
+            All meal plans, grocery checks, and custom recipes stay 100% private on your device.
+          </div>
+        </div>
+
+        <div class="subcard">
+          <h3>🎯 Daily Nourishment Targets</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;">
+            <div>
+              <label class="fld-lbl" for="inpTargetProt">Protein Goal (g)</label>
+              <input type="number" id="inpTargetProt" value="105" min="50" max="220" />
+            </div>
+            <div>
+              <label class="fld-lbl" for="inpTargetFiber">Fiber Goal (g)</label>
+              <input type="number" id="inpTargetFiber" value="28" min="15" max="60" />
+            </div>
+            <div>
+              <label class="fld-lbl" for="inpTargetWater">Water (glasses)</label>
+              <input type="number" id="inpTargetWater" value="8" min="4" max="14" />
+            </div>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <h3>🔄 Share Weekly Plan Code (Phone ⇄ Partner / Computer)</h3>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;margin-bottom:6px;">
+            Copy this self-checking code to text your weekly meal &amp; workout schedule to another phone or tablet:
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:7px;">
+            <input type="text" id="inpShareCode" class="mono" value="" aria-label="Weekly Plan Share Code" />
+            <button type="button" class="btn-sec" id="btnCopyShareCode">Copy</button>
+            <button type="button" class="btn-pri" id="btnApplyShareCode">Load</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-sec" id="btnExportJson">⬇ Download Full Backup (.json)</button>
+            <label class="btn-sec" style="display:inline-flex;align-items:center;cursor:pointer;">
+              <span>⬆ Restore Backup (.json)</span>
+              <input type="file" id="inpImportJson" accept=".json,application/json" class="hidden" />
+            </label>
+            <button type="button" class="btn-sec" id="btnResetWeekChecks" style="color:var(--coral);">↺ Start Fresh Week</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* ============================================================================
+   * Nourish & Move — Zero-Float Self-Verifying SISO Wellness & Meal PWA
+   * Core Invariants (CORE+UI STRICT):
+   *   BigInt == 0, ContinuousMath == 0, FloatLiteral == 0, ExternalDeps == 0.
+   * ============================================================================ */
+  (function bootNourishAndMoveApp(root) {
+    "use strict";
+
+    var STORAGE_KEY = "nourish_move_pwa_v1";
+    var THEME_KEY = "nourish_move_theme_v1";
+    var DEFAULT_SEED_U32 = 2654435769;
+    var DAYS_7 = [
+      { id: 0, short: "Mon", full: "Monday" },
+      { id: 1, short: "Tue", full: "Tuesday" },
+      { id: 2, short: "Wed", full: "Wednesday" },
+      { id: 3, short: "Thu", full: "Thursday" },
+      { id: 4, short: "Fri", full: "Friday" },
+      { id: 5, short: "Sat", full: "Saturday" },
+      { id: 6, short: "Sun", full: "Sunday" }
+    ];
+
+    // 65-entry discrete quarter-wave integer sine LUT (scale = 1024, 0 Math.sin)
+    var HELIX_SIN_Q64 = [
+      0, 25, 50, 75, 100, 125, 150, 175, 200, 224, 249, 273, 297, 321, 345, 369,
+      392, 415, 438, 460, 483, 505, 526, 548, 569, 590, 610, 630, 650, 669, 688, 706,
+      724, 742, 759, 776, 792, 808, 823, 838, 852, 866, 879, 892, 904, 916, 927, 938,
+      948, 957, 966, 974, 982, 989, 995, 1001, 1006, 1011, 1015, 1018, 1020, 1022, 1023, 1024, 1024
+    ];
+
+    function sin256(step) {
+      var idx = ((step % 256) + 256) % 256;
+      var q = idx >>> 6;
+      var off = idx & 63;
+      if (q === 0) return HELIX_SIN_Q64[off];
+      if (q === 1) return HELIX_SIN_Q64[64 - off];
+      if (q === 2) return -HELIX_SIN_Q64[off];
+      return -HELIX_SIN_Q64[64 - off];
+    }
+
+    // ---- SISO Brick 1: Invertible GF(2) 32-Bit Xorshift Menu Shuffler (0-byte Undo) ----
+    function weylStepFwd(u32In) {
+      var x = (u32In >>> 0) || DEFAULT_SEED_U32;
+      x = (x ^ (x << 13)) >>> 0;
+      x = (x ^ (x >>> 17)) >>> 0;
+      x = (x ^ (x << 5)) >>> 0;
+      return x >>> 0;
+    }
+
+    function weylStepRev(u32In) {
+      var x = (u32In >>> 0) || weylStepFwd(DEFAULT_SEED_U32);
+      x = (x ^ (x << 5)) >>> 0;
+      x = (x ^ (x << 10)) >>> 0;
+      x = (x ^ (x << 20)) >>> 0;
+      x = (x ^ (x >>> 17)) >>> 0;
+      x = (x ^ (x << 13)) >>> 0;
+      x = (x ^ (x << 26)) >>> 0;
+      return x >>> 0;
+    }
+
+    // ---- SISO Brick 2: Chiral16 (CRC16-CCITT ^ 0x8081) Self-Healing Plan Share Codec ----
+    function crc16Chiral(bytes) {
+      var crc = 65535;
+      for (var i = 0; i < bytes.length; i++) {
+        crc ^= ((bytes[i] & 255) << 8);
+        for (var b = 0; b < 8; b++) {
+          crc = (crc & 32768) ? (((crc << 1) ^ 4129) & 65535) : ((crc << 1) & 65535);
+        }
+      }
+      return (crc ^ 32897) & 65535;
+    }
+
+    function bytesToHex(arr) {
+      var out = "NM1";
+      for (var i = 0; i < arr.length; i++) {
+        out += (arr[i] & 255).toString(16).toUpperCase().padStart(2, "0");
+      }
+      return out;
+    }
+
+    function hexToBytes(str) {
+      var s = String(str || "").trim().replace(/^NM1/i, "").replace(/[^0-9A-Fa-f]/g, "");
+      if (s.length !== 34) throw new Error("Share code must be 34 hex digits");
+      var out = new Uint8Array(17);
+      for (var i = 0; i < 17; i++) out[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+
+    function encodePlanSharePacket(planObj) {
+      // Packs 7 days x 4 recipe indices (0..63 each -> 2 bytes per day = 14B) + 1B settings + 2B Chiral16 = 17B
+      var payload = new Uint8Array(15);
+      var days = planObj.weekMeals || [];
+      for (var d = 0; d < 7; d++) {
+        var dm = days[d] || [0, 7, 14, 22];
+        var word16 = ((dm[0] & 15) << 12) | (((dm[1] - 7) & 15) << 8) | (((dm[2] - 14) & 15) << 4) | ((dm[3] - 22) & 15);
+        payload[d * 2] = (word16 >>> 8) & 255;
+        payload[d * 2 + 1] = word16 & 255;
+      }
+      var woFreq = Math.max(3, Math.min(5, Math.trunc(planObj.woFreq || 4)));
+      var serv = Math.max(1, Math.min(4, Math.trunc(planObj.servings || 4)));
+      var bwBit = planObj.woGear === "bw" ? 1 : 0;
+      payload[14] = ((woFreq & 7) << 4) | ((serv & 7) << 1) | bwBit;
+
+      var tag = crc16Chiral(payload);
+      var full = new Uint8Array(17);
+      full.set(payload, 0);
+      full[15] = (tag >>> 8) & 255;
+      full[16] = tag & 255;
+      return bytesToHex(full);
+    }
+
+    function decodeAndHealPlanSharePacket(hexStr) {
+      var bytes = hexToBytes(hexStr);
+      function check(buf) {
+        var pay = buf.subarray(0, 15);
+        var got = ((buf[15] << 8) | buf[16]) & 65535;
+        return crc16Chiral(pay) === got;
+      }
+      var healedBit = -1;
+      if (!check(bytes)) {
+        for (var bit = 0; bit < 136; bit++) {
+          bytes[bit >>> 3] ^= (1 << (7 - (bit & 7)));
+          if (check(bytes)) {
+            healedBit = bit;
+            break;
+          }
+          bytes[bit >>> 3] ^= (1 << (7 - (bit & 7)));
+        }
+        if (healedBit < 0) throw new Error("Unrecoverable corruption in plan code");
+      }
+      var weekMeals = [];
+      for (var d = 0; d < 7; d++) {
+        var w = ((bytes[d * 2] << 8) | bytes[d * 2 + 1]) & 65535;
+        var bIdx = ((w >>> 12) & 15) % 7;
+        var lIdx = 7 + (((w >>> 8) & 15) % 7);
+        var dIdx = 14 + (((w >>> 4) & 15) % 8);
+        var sIdx = 22 + ((w & 15) % 6);
+        weekMeals.push([bIdx, lIdx, dIdx, sIdx]);
+      }
+      var cfg = bytes[14];
+      return {
+        weekMeals: weekMeals,
+        woFreq: Math.max(3, Math.min(5, (cfg >>> 4) & 7)),
+        servings: Math.max(1, Math.min(4, (cfg >>> 1) & 7)),
+        woGear: (cfg & 1) ? "bw" : "db",
+        healedBit: healedBit
+      };
+    }
+
+    // ---- SISO Brick 3: L01 [5858, 2426, 1005, 711] Conserved Integer Budget Helper ----
+    function splitWeeklyEffortBudget(totalMin) {
+      var n = Math.max(0, Math.trunc(totalMin));
+      var taps = [5858, 2426, 1005, 711];
+      var out = [0, 0, 0, 0];
+      var sum = 0;
+      for (var i = 0; i < 4; i++) {
+        out[i] = Math.trunc((n * taps[i]) / 10000);
+        sum += out[i];
+      }
+      out[0] += (n - sum);
+      return out;
+    }
+
+    // ---- Curated 28-Recipe Whole-Food High-Protein Family Library (20-30 Min) ----
+    // Ingredient schema: [name, baseQtyFor4Servings, unit, aisle]
+    // Aisles: "Produce", "Proteins", "Dairy & Fridge", "Pantry & Grains"
+    var BUILTIN_RECIPES = [
+      // BREAKFASTS (0..6)
+      {
+        id: 0, slot: "breakfast", title: "Greek Yogurt Berry & Almond Crunch Bowl",
+        prepMin: 5, protG: 30, fiberG: 7, kcal: 390, tags: ["fast20", "gf"],
+        ings: [["Plain Greek yogurt", 32, "oz", "Dairy & Fridge"], ["Fresh mixed berries", 16, "oz", "Produce"], ["Sliced almonds", 4, "oz", "Pantry & Grains"], ["Chia or hemp seeds", 2, "oz", "Pantry & Grains"], ["Raw honey", 2, "tbsp", "Pantry & Grains"]],
+        steps: "Spoon Greek yogurt into bowls, top generously with berries, sliced almonds, hemp/chia seeds, and a light drizzle of honey."
+      },
+      {
+        id: 1, slot: "breakfast", title: "Spinach, Feta & Turkey Sausage Egg Scramble",
+        prepMin: 12, protG: 34, fiberG: 4, kcal: 410, tags: ["fast20", "gf"],
+        ings: [["Eggs", 8, "ct", "Dairy & Fridge"], ["Lean turkey breakfast sausage", 12, "oz", "Proteins"], ["Baby spinach", 6, "oz", "Produce"], ["Crumbled feta cheese", 4, "oz", "Dairy & Fridge"]],
+        steps: "Brown turkey sausage in a skillet for 4 min, toss in spinach until wilted, pour in whisked eggs, and fold in feta off the heat."
+      },
+      {
+        id: 2, slot: "breakfast", title: "Overnight Protein Oats w/ Banana & Peanut Butter",
+        prepMin: 7, protG: 27, fiberG: 9, kcal: 430, tags: ["fast20", "gf", "df"],
+        ings: [["Rolled oats", 12, "oz", "Pantry & Grains"], ["Unsweetened almond or dairy milk", 24, "oz", "Dairy & Fridge"], ["Vanilla protein powder or Greek yogurt", 4, "scoops", "Pantry & Grains"], ["Bananas", 4, "ct", "Produce"], ["Natural peanut butter", 4, "tbsp", "Pantry & Grains"]],
+        steps: "Stir oats, milk, and protein together in jars overnight; top with sliced banana and peanut butter in the morning."
+      },
+      {
+        id: 3, slot: "breakfast", title: "Avocado & Soft-Scrambled Eggs on Sourdough",
+        prepMin: 10, protG: 25, fiberG: 8, kcal: 420, tags: ["fast20", "df"],
+        ings: [["Eggs", 8, "ct", "Dairy & Fridge"], ["Ripe avocados", 2, "ct", "Produce"], ["Whole-grain or sourdough bread", 8, "slices", "Pantry & Grains"], ["Cherry tomatoes", 8, "oz", "Produce"]],
+        steps: "Toast sourdough, mash avocado with lemon and pinch of salt, top with soft-scrambled eggs and halved cherry tomatoes."
+      },
+      {
+        id: 4, slot: "breakfast", title: "Make-Ahead Veggie & Cheddar Egg Muffin Bites",
+        prepMin: 20, protG: 28, fiberG: 3, kcal: 350, tags: ["fast20", "gf"],
+        ings: [["Eggs", 10, "ct", "Dairy & Fridge"], ["Cottage cheese", 8, "oz", "Dairy & Fridge"], ["Bell peppers", 2, "ct", "Produce"], ["Shredded sharp cheddar", 4, "oz", "Dairy & Fridge"]],
+        steps: "Blend eggs with cottage cheese for extra fluff, stir in diced peppers and cheddar, and bake in a greased muffin tin at 375 F for 16 min."
+      },
+      {
+        id: 5, slot: "breakfast", title: "5-Minute Berry Spinach Protein Smoothie",
+        prepMin: 5, protG: 32, fiberG: 8, kcal: 370, tags: ["fast20", "gf", "df"],
+        ings: [["Frozen mixed berries", 16, "oz", "Produce"], ["Baby spinach", 5, "oz", "Produce"], ["Vanilla protein powder", 4, "scoops", "Pantry & Grains"], ["Unsweetened almond milk", 32, "oz", "Dairy & Fridge"], ["Flax or chia seeds", 2, "oz", "Pantry & Grains"]],
+        steps: "Blend almond milk, spinach, protein powder, frozen berries, and ground flax/chia for 45 seconds until velvety smooth."
+      },
+      {
+        id: 6, slot: "breakfast", title: "Cottage Cheese & Peach Cinnamon Toast Plate",
+        prepMin: 6, protG: 29, fiberG: 6, kcal: 380, tags: ["fast20"],
+        ings: [["Cottage cheese", 20, "oz", "Dairy & Fridge"], ["Sliced peaches or pears", 4, "ct", "Produce"], ["Sprouted whole-grain bread", 4, "slices", "Pantry & Grains"], ["Walnuts", 3, "oz", "Pantry & Grains"]],
+        steps: "Spread creamy cottage cheese over warm toast, layer fresh peach or pear slices, and finish with walnuts and cinnamon."
+      },
+
+      // LUNCHES (7..13)
+      {
+        id: 7, slot: "lunch", title: "Mediterranean Chicken, Cucumber & Quinoa Bowl",
+        prepMin: 18, protG: 38, fiberG: 8, kcal: 490, tags: ["fast20", "gf"],
+        ings: [["Cooked chicken breast", 20, "oz", "Proteins"], ["Pre-cooked or quick quinoa", 16, "oz", "Pantry & Grains"], ["English cucumber", 2, "ct", "Produce"], ["Cherry tomatoes", 10, "oz", "Produce"], ["Hummus", 8, "oz", "Dairy & Fridge"], ["Lemons", 2, "ct", "Produce"]],
+        steps: "Layer warm quinoa, sliced chicken, diced cucumber, and tomatoes; add a generous scoop of hummus and squeeze fresh lemon + olive oil."
+      },
+      {
+        id: 8, slot: "lunch", title: "Turkey, Avocado & Crisp Greens Whole-Grain Wrap",
+        prepMin: 10, protG: 34, fiberG: 9, kcal: 450, tags: ["fast20", "df"],
+        ings: [["Sliced roasted turkey breast", 20, "oz", "Proteins"], ["High-fiber whole-grain wraps", 4, "ct", "Pantry & Grains"], ["Ripe avocados", 2, "ct", "Produce"], ["Mixed salad greens", 5, "oz", "Produce"], ["Dijon mustard", 2, "tbsp", "Pantry & Grains"]],
+        steps: "Spread mashed avocado and Dijon across each wrap, pile on turkey and crisp greens, roll tightly, and slice on the diagonal."
+      },
+      {
+        id: 9, slot: "lunch", title: "15-Min Black Bean, Corn & Rotisserie Chicken Fiesta Salad",
+        prepMin: 12, protG: 37, fiberG: 11, kcal: 480, tags: ["fast20", "gf", "df"],
+        ings: [["Shredded rotisserie chicken", 20, "oz", "Proteins"], ["Black beans (rinsed)", 15, "oz", "Pantry & Grains"], ["Romaine lettuce hearts", 3, "ct", "Produce"], ["Roasted corn", 8, "oz", "Produce"], ["Salsa + lime dressing", 8, "oz", "Pantry & Grains"]],
+        steps: "Toss chopped romaine, shredded chicken, black beans, and corn; dress with fresh salsa, lime juice, and a drizzle of olive oil."
+      },
+      {
+        id: 10, slot: "lunch", title: "Lemon-Herb Albacore Tuna & White Bean Tuscan Salad",
+        prepMin: 10, protG: 36, fiberG: 9, kcal: 430, tags: ["fast20", "gf", "df"],
+        ings: [["Wild albacore tuna", 15, "oz", "Pantry & Grains"], ["Cannellini white beans", 15, "oz", "Pantry & Grains"], ["Arugula or mixed greens", 5, "oz", "Produce"], ["Red bell pepper", 1, "ct", "Produce"], ["Lemons", 2, "ct", "Produce"]],
+        steps: "Gently fold flaked tuna, rinsed white beans, diced red pepper, olive oil, and lemon juice; serve over peppery greens."
+      },
+      {
+        id: 11, slot: "lunch", title: "Crispy Edamame, Shredded Chicken & Sesame Crunch Bowl",
+        prepMin: 15, protG: 39, fiberG: 8, kcal: 470, tags: ["fast20", "gf", "df"],
+        ings: [["Cooked chicken breast", 18, "oz", "Proteins"], ["Shelled edamame", 10, "oz", "Produce"], ["Coleslaw cabbage & carrot mix", 14, "oz", "Produce"], ["Tamari or low-sodium soy + sesame oil", 3, "tbsp", "Pantry & Grains"]],
+        steps: "Toss crunchy cabbage-carrot slaw with warm edamame and chicken; drizzle with tamari, toasted sesame oil, and ginger."
+      },
+      {
+        id: 12, slot: "lunch", title: "Caprese Pesto Chicken & Chickpea Power Plate",
+        prepMin: 14, protG: 38, fiberG: 7, kcal: 500, tags: ["fast20", "gf"],
+        ings: [["Grilled chicken strips", 20, "oz", "Proteins"], ["Chickpeas (rinsed)", 15, "oz", "Pantry & Grains"], ["Fresh mozzarella pearls", 6, "oz", "Dairy & Fridge"], ["Cherry tomatoes", 10, "oz", "Produce"], ["Basil pesto", 4, "tbsp", "Pantry & Grains"]],
+        steps: "Toss warm chicken and chickpeas with basil pesto, then plate alongside tomatoes and mozzarella pearls."
+      },
+      {
+        id: 13, slot: "lunch", title: "Warm Lentil, Roasted Veggie & Goat Cheese Bowl",
+        prepMin: 15, protG: 26, fiberG: 12, kcal: 460, tags: ["fast20", "gf"],
+        ings: [["Steamed cooked lentils", 17, "oz", "Produce"], ["Baby spinach", 6, "oz", "Produce"], ["Roasted sweet potato cubes", 16, "oz", "Produce"], ["Goat cheese or feta", 4, "oz", "Dairy & Fridge"], ["Pumpkin seeds", 3, "oz", "Pantry & Grains"]],
+        steps: "Warm lentils and sweet potato cubes in a skillet for 5 min, fold into fresh spinach, and top with goat cheese and pumpkin seeds."
+      },
+
+      // FAMILY DINNERS (14..21 — includes 15-min Busy-Day Lifesavers at 20 & 21!)
+      {
+        id: 14, slot: "dinner", title: "25-Min Honey-Garlic Salmon & Sheet-Pan Broccoli",
+        prepMin: 25, protG: 40, fiberG: 7, kcal: 540, tags: ["gf", "df"],
+        ings: [["Salmon fillets", 24, "oz", "Proteins"], ["Broccoli crowns", 20, "oz", "Produce"], ["Jasmine or brown rice", 12, "oz", "Pantry & Grains"], ["Garlic + honey + tamari glaze", 4, "tbsp", "Pantry & Grains"]],
+        steps: "Arrange salmon and olive-oil tossed broccoli on one sheet pan, brush salmon with honey-garlic tamari, and roast at 425 F for 14 min; serve with rice."
+      },
+      {
+        id: 15, slot: "dinner", title: "One-Skillet Taco Turkey, Zucchini & Black Bean Rice",
+        prepMin: 24, protG: 37, fiberG: 9, kcal: 520, tags: ["gf", "df"],
+        ings: [["Lean ground turkey (93%)", 20, "oz", "Proteins"], ["Zucchini", 2, "ct", "Produce"], ["Black beans", 15, "oz", "Pantry & Grains"], ["Cooked rice", 16, "oz", "Pantry & Grains"], ["Salsa & taco seasoning", 10, "oz", "Pantry & Grains"]],
+        steps: "Brown ground turkey with taco spices (6 min), add diced zucchini (4 min), stir in black beans, salsa, and rice until bubbling."
+      },
+      {
+        id: 16, slot: "dinner", title: "Sheet-Pan Lemon-Herb Chicken, Sweet Potato & Green Beans",
+        prepMin: 30, protG: 39, fiberG: 8, kcal: 530, tags: ["gf", "df"],
+        ings: [["Boneless chicken breasts or tenders", 24, "oz", "Proteins"], ["Sweet potatoes (cubed small)", 20, "oz", "Produce"], ["Trimmed green beans", 16, "oz", "Produce"], ["Lemons + Italian herbs", 2, "ct", "Produce"]],
+        steps: "Roast small sweet potato cubes at 425 F for 10 min, add lemon-herb chicken tenders and green beans to the pan, and roast 14 min more."
+      },
+      {
+        id: 17, slot: "dinner", title: "20-Min Garlic-Ginger Beef & Snap Pea Stir-Fry",
+        prepMin: 20, protG: 38, fiberG: 6, kcal: 510, tags: ["fast20", "gf", "df"],
+        ings: [["Lean sirloin steak strips", 20, "oz", "Proteins"], ["Sugar snap peas", 14, "oz", "Produce"], ["Red bell peppers", 2, "ct", "Produce"], ["Cooked jasmine or brown rice", 16, "oz", "Pantry & Grains"], ["Garlic, ginger & tamari sauce", 4, "tbsp", "Pantry & Grains"]],
+        steps: "Sear steak strips over high heat for 3 min, toss in snap peas and sliced peppers for 4 min, splash in garlic-ginger tamari, and spoon over rice."
+      },
+      {
+        id: 18, slot: "dinner", title: "Crispy Tuscan Chicken Skillet w/ Spinach & White Beans",
+        prepMin: 25, protG: 41, fiberG: 8, kcal: 515, tags: ["gf"],
+        ings: [["Chicken cutlets", 24, "oz", "Proteins"], ["Cannellini white beans", 15, "oz", "Pantry & Grains"], ["Baby spinach", 6, "oz", "Produce"], ["Sun-dried or cherry tomatoes", 8, "oz", "Produce"], ["Parmesan cheese", 3, "oz", "Dairy & Fridge"]],
+        steps: "Sear seasoned chicken cutlets 5 min per side; add tomatoes, white beans, chicken broth splash, and spinach until wilted; dust with Parmesan."
+      },
+      {
+        id: 19, slot: "dinner", title: "High-Protein Chickpea Pasta Marinara w/ Turkey Meatballs",
+        prepMin: 22, protG: 38, fiberG: 10, kcal: 540, tags: ["gf"],
+        ings: [["Chickpea or whole-wheat pasta", 12, "oz", "Pantry & Grains"], ["Cooked turkey meatballs", 20, "oz", "Proteins"], ["No-sugar marinara sauce", 24, "oz", "Pantry & Grains"], ["Zucchini or side Caesar greens", 10, "oz", "Produce"]],
+        steps: "Boil pasta 8 min while simmering turkey meatballs and diced zucchini in marinara sauce; toss together and serve warm."
+      },
+      {
+        id: 20, slot: "dinner", title: "15-Min Busy-Day Shrimp & Veggie Teriyaki Skillet",
+        prepMin: 15, protG: 35, fiberG: 6, kcal: 470, tags: ["fast20", "gf", "df", "gentle"],
+        ings: [["Peeled wild shrimp", 20, "oz", "Proteins"], ["Steam-in-bag stir-fry veggies", 16, "oz", "Produce"], ["90-second pouch brown/jasmine rice", 16, "oz", "Pantry & Grains"], ["Clean honey-tamari teriyaki glaze", 4, "tbsp", "Pantry & Grains"]],
+        steps: "Lifesaver meal: saute shrimp and stir-fry veggies in one skillet for 6 min, coat with glaze, and serve over 90-second warm rice."
+      },
+      {
+        id: 21, slot: "dinner", title: "15-Min Sheet-Pan Chicken Sausage, Peppers & Gnocchi",
+        prepMin: 15, protG: 33, fiberG: 6, kcal: 495, tags: ["fast20", "df", "gentle"],
+        ings: [["Pre-cooked apple chicken sausage", 16, "oz", "Proteins"], ["Shelf-stable potato or cauliflower gnocchi", 16, "oz", "Pantry & Grains"], ["Bell peppers & cherry tomatoes", 16, "oz", "Produce"]],
+        steps: "Lifesaver meal: toss sliced sausage, gnocchi, and veggies directly on a foil-lined pan with olive oil; roast at 425 F for 14 min (zero pots!)."
+      },
+
+      // HIGH-PROTEIN SNACKS (22..27)
+      {
+        id: 22, slot: "snack", title: "Apple Slices w/ Almond Butter & Hemp Seeds",
+        prepMin: 3, protG: 10, fiberG: 6, kcal: 240, tags: ["fast20", "gf", "df"],
+        ings: [["Crisp apples", 4, "ct", "Produce"], ["Almond butter", 4, "tbsp", "Pantry & Grains"], ["Hemp hearts", 2, "oz", "Pantry & Grains"]],
+        steps: "Slice crisp apple wedges, dip in almond butter, and sprinkle with protein-rich hemp hearts."
+      },
+      {
+        id: 23, slot: "snack", title: "Cottage Cheese, Cucumber & Everything Bagel Plate",
+        prepMin: 3, protG: 18, fiberG: 2, kcal: 170, tags: ["fast20", "gf"],
+        ings: [["Cottage cheese", 16, "oz", "Dairy & Fridge"], ["English cucumber", 2, "ct", "Produce"], ["Everything bagel seasoning", 1, "tbsp", "Pantry & Grains"]],
+        steps: "Scoop cottage cheese beside thick cucumber coins and dust with savory everything seasoning."
+      },
+      {
+        id: 24, slot: "snack", title: "Hummus, Baby Carrots, Bell Peppers & Hard-Boiled Egg",
+        prepMin: 4, protG: 14, fiberG: 5, kcal: 220, tags: ["fast20", "gf", "df"],
+        ings: [["Hummus", 8, "oz", "Dairy & Fridge"], ["Baby carrots & bell pepper strips", 14, "oz", "Produce"], ["Eggs", 4, "ct", "Dairy & Fridge"]],
+        steps: "Pair crunchy carrots and pepper strips with hummus and a halved hard-boiled egg."
+      },
+      {
+        id: 25, slot: "snack", title: "2-Minute Dark Chocolate, Berry & Pistachio Trail Cup",
+        prepMin: 2, protG: 9, fiberG: 4, kcal: 230, tags: ["fast20", "gf", "df"],
+        ings: [["Roasted pistachios or almonds", 5, "oz", "Pantry & Grains"], ["Dark chocolate chips (70%+)", 2, "oz", "Pantry & Grains"], ["Fresh raspberries", 6, "oz", "Produce"]],
+        steps: "Portion roasted pistachios, dark chocolate, and fresh raspberries into a grab-and-go cup."
+      },
+      {
+        id: 26, slot: "snack", title: "Turkey & Cheddar Roll-Ups w/ Crisp Grapes",
+        prepMin: 3, protG: 19, fiberG: 2, kcal: 210, tags: ["fast20", "gf"],
+        ings: [["Sliced roasted turkey breast", 10, "oz", "Proteins"], ["Cheddar cheese slices", 4, "ct", "Dairy & Fridge"], ["Red or green grapes", 12, "oz", "Produce"]],
+        steps: "Roll turkey slices around cheddar strips and serve with chilled grapes."
+      },
+      {
+        id: 27, slot: "snack", title: "Sea-Salt Steamed Edamame Pods",
+        prepMin: 4, protG: 17, fiberG: 8, kcal: 190, tags: ["fast20", "gf", "df"],
+        ings: [["Frozen edamame in pods", 16, "oz", "Produce"]],
+        steps: "Steam edamame pods for 3 min and toss with flaky sea salt."
+      }
+    ];
+
+    // ---- 6 Flexible 20-35 Min Home + Walking Workouts ----
+    var WORKOUT_LIBRARY = [
+      {
+        id: "strength_a",
+        title: "Full-Body Strength & Core A",
+        totalMin: 28,
+        style: "Strength + Core",
+        desc: "Joint-friendly compound sculpting for legs, posture, arms & core stability.",
+        steps: [
+          { name: "Warm-Up: Arm Circles, Hip Hinges & Squat Pulses", sec: 180, dbCue: "Smooth breathing; wake up shoulders, hips & ankles.", bwCue: "Smooth breathing; wake up shoulders, hips & ankles." },
+          { name: "Circuit 1: Goblet Squat (or Tempo Squat) × 3 Sets", sec: 240, dbCue: "Hold 1 dumbbell at chest; 12 controlled reps, rest 35s between sets.", bwCue: "3-second lower, strong stand; 15 reps × 3 sets." },
+          { name: "Circuit 2: Incline Push-Up + One-Arm Row × 3 Sets", sec: 300, dbCue: "Hands on bench/counter for push-ups, then 12 dumbbell rows per side.", bwCue: "Incline push-ups + prone towel/band back squeezes (12 reps × 3)." },
+          { name: "Circuit 3: Glute Bridge + Overhead Press × 3 Sets", sec: 270, dbCue: "15 glute bridges (optional DB on hips) + 10 standing dumbbell presses.", bwCue: "15 single-leg or marching glute bridges + pike shoulder taps." },
+          { name: "Core Finisher: Dead Bugs & Forearm Plank", sec: 180, dbCue: "Keep lower back gently pressed into mat; 40s work / 20s rest × 3.", bwCue: "Keep lower back gently pressed into mat; 40s work / 20s rest × 3." },
+          { name: "Cool-Down: Chest Opener & Hamstring Breath Stretch", sec: 150, dbCue: "Slow nasal inhales, long exhales to lower heart rate.", bwCue: "Slow nasal inhales, long exhales to lower heart rate." }
+        ]
+      },
+      {
+        id: "walk_mobility",
+        title: "Brisk Walk + Hip & Posture Mobility",
+        totalMin: 30,
+        style: "Walk + Mobility",
+        desc: "Energizing outdoor/treadmill walk paired with 10 min of desk-tension release.",
+        steps: [
+          { name: "Easy Warm-Up Stroll", sec: 240, dbCue: "Relax shoulders away from ears, natural arm swing.", bwCue: "Relax shoulders away from ears, natural arm swing." },
+          { name: "Brisk Purposeful Walk (Conversational Pace)", sec: 720, dbCue: "Walk briskly enough to feel warm while still able to speak in full sentences.", bwCue: "Walk briskly enough to feel warm while still able to speak in full sentences." },
+          { name: "Easy Cool-Down Walk", sec: 180, dbCue: "Gradually ease your stride and breathe deeply.", bwCue: "Gradually ease your stride and breathe deeply." },
+          { name: "Hip Flexor Lunge & Open-Book Thoracic Stretch", sec: 240, dbCue: "60s per side kneeling/standing hip stretch + upper-back rotation.", bwCue: "60s per side kneeling/standing hip stretch + upper-back rotation." },
+          { name: "Calf, Figure-4 Glute & Neck Release", sec: 180, dbCue: "Gentle holds—never force range of motion.", bwCue: "Gentle holds—never force range of motion." }
+        ]
+      },
+      {
+        id: "lower_sculpt",
+        title: "Lower Body, Glutes & Core Sculpt",
+        totalMin: 26,
+        style: "Lower + Core",
+        desc: "Builds strong legs, balanced hips, and everyday knee/back support.",
+        steps: [
+          { name: "Warm-Up: Glute Bridges, Leg Swings & Good Mornings", sec: 180, dbCue: "Activate glutes before loading legs.", bwCue: "Activate glutes before loading legs." },
+          { name: "Reverse Lunges (Alternating) × 3 Sets", sec: 240, dbCue: "Hold light dumbbells at sides; step back softly, 10 reps/leg × 3.", bwCue: "Step back softly, front knee stacked over ankle; 12 reps/leg × 3." },
+          { name: "Romanian Deadlift (Hip Hinge) × 3 Sets", sec: 240, dbCue: "Slide dumbbells down thighs with flat back, feel hamstring stretch; 12 reps × 3.", bwCue: "Single-leg kickstand hip hinge; 12 reps per side × 3." },
+          { name: "Mini-Band Lateral Walks & Clamshells × 3 Sets", sec: 210, dbCue: "Loop band above knees; 15 side steps each way + 12 clamshells.", bwCue: "Side-lying leg lifts + curtsy lunges; 15 reps per side." },
+          { name: "Core: Bird-Dog Reach & Side Plank Hold", sec: 180, dbCue: "Reach long from fingertips to heel without arching low back.", bwCue: "Reach long from fingertips to heel without arching low back." },
+          { name: "Cool-Down: Figure-4 Stretch & Child's Pose", sec: 150, dbCue: "Let hips sink back and breathe into ribs.", bwCue: "Let hips sink back and breathe into ribs." }
+        ]
+      },
+      {
+        id: "upper_posture",
+        title: "Upper Body, Arms & Posture Reset",
+        totalMin: 24,
+        style: "Upper + Mobility",
+        desc: "Tones shoulders, back, and arms while opening tight chest and neck muscles.",
+        steps: [
+          { name: "Warm-Up: Band Pull-Aparts & Cat-Cow Flow", sec: 180, dbCue: "Squeeze shoulder blades gently down and back.", bwCue: "Arm W-to-Y wall slides + Cat-Cow flow." },
+          { name: "Dumbbell Chest Press (or Floor Press) + Bent Row × 3", sec: 270, dbCue: "12 floor chest presses + 12 bent-over rows, 30s rest × 3.", bwCue: "12 counter push-ups + 15 prone back-extension squeezes × 3." },
+          { name: "Lateral Shoulder Raises + Bicep Curls × 3", sec: 240, dbCue: "Light weights, slight elbow bend; 12 smooth reps each × 3.", bwCue: "Plank shoulder taps + isometric towel curls × 3." },
+          { name: "Overhead Tricep Extension + Standing Core March × 3", sec: 210, dbCue: "Keep elbows tucked; 12 tricep extensions + 20 slow high-knee marches.", bwCue: "Bench/chair tricep dips (bent knees) + 20 slow standing marches." },
+          { name: "Doorway Chest Stretch & Upper-Trap Release", sec: 150, dbCue: "30s per side; relax jaw and shoulders.", bwCue: "30s per side; relax jaw and shoulders." }
+        ]
+      },
+      {
+        id: "walk_intervals",
+        title: "Energizing Walk Intervals + Express Core",
+        totalMin: 25,
+        style: "Cardio + Core",
+        desc: "Alternates 1-min brisk bursts with 1-min easy recovery for heart health & mood.",
+        steps: [
+          { name: "Warm-Up Walk", sec: 180, dbCue: "Easy comfortable pace for 3 minutes.", bwCue: "Easy comfortable pace for 3 minutes." },
+          { name: "6 Rounds: 60s Brisk Power Walk / 60s Easy Stroll", sec: 720, dbCue: "Pump arms on the 60s brisk intervals, then enjoy 60s easy recovery.", bwCue: "Pump arms on the 60s brisk intervals, then enjoy 60s easy recovery." },
+          { name: "Cool-Down Walk", sec: 150, dbCue: "Bring breathing back to calm rhythm.", bwCue: "Bring breathing back to calm rhythm." },
+          { name: "5-Min Mat Core & Spine Decompression", sec: 240, dbCue: "Glute bridges, knee-to-chest rock, and supine spinal twist.", bwCue: "Glute bridges, knee-to-chest rock, and supine spinal twist." }
+        ]
+      },
+      {
+        id: "gentle_recovery",
+        title: "15-Min Busy-Day Walk & Stretch Reset",
+        totalMin: 15,
+        style: "Gentle Recovery",
+        desc: "Zero-pressure 15-minute reset for busy days, tired evenings, or active rest days.",
+        steps: [
+          { name: "8-Minute Fresh-Air or Indoor Reset Walk", sec: 480, dbCue: "Leave phone notifications alone; just breathe and move gently.", bwCue: "Leave phone notifications alone; just breathe and move gently." },
+          { name: "Cat-Cow, World's Greatest Lunge & Child's Pose", sec: 240, dbCue: "Move slowly with your breath—melt tension out of hips and back.", bwCue: "Move slowly with your breath—melt tension out of hips and back." },
+          { name: "Legs-Up / Deep Diaphragmatic Breathing", sec: 180, dbCue: "4-second inhale, 6-second exhale. You showed up for yourself today!", bwCue: "4-second inhale, 6-second exhale. You showed up for yourself today!" }
+        ]
+      }
+    ];
+
+    // Weekly workout schedules by frequency (3, 4, or 5 active workouts + gentle recovery days)
+    var WEEKLY_WO_SCHEDULES = {
+      3: ["strength_a", "gentle_recovery", "walk_mobility", "gentle_recovery", "lower_sculpt", "walk_intervals", "gentle_recovery"],
+      4: ["strength_a", "walk_mobility", "lower_sculpt", "gentle_recovery", "upper_posture", "walk_intervals", "gentle_recovery"],
+      5: ["strength_a", "walk_mobility", "lower_sculpt", "upper_posture", "walk_intervals", "gentle_recovery", "gentle_recovery"]
+    };
+
+    function buildDefaultWeekMeals() {
+      return [
+        [0, 7, 14, 22],
+        [1, 8, 15, 23],
+        [2, 9, 16, 24],
+        [3, 10, 17, 25],
+        [4, 11, 18, 26],
+        [5, 12, 19, 27],
+        [6, 13, 20, 22]
+      ];
+    }
+
+    function todayDowMondayZero() {
+      var jsDay = new Date().getDay();
+      return jsDay === 0 ? 6 : (jsDay - 1);
+    }
+
+    function createDefaultState() {
+      return {
+        selectedDay: todayDowMondayZero(),
+        tab: "today",
+        menuSeedU32: DEFAULT_SEED_U32,
+        menuStep: 0,
+        dietFilter: "all",
+        servings: 4,
+        woFreq: 4,
+        woGear: "db",
+        soundOn: true,
+        hideCheckedGroc: false,
+        targetProt: 105,
+        targetFiber: 28,
+        targetWater: 8,
+        weekMeals: buildDefaultWeekMeals(),
+        gentleDays: [false, false, false, false, false, false, false],
+        mealChecks: {},
+        woDoneDays: [false, false, false, false, false, false, false],
+        waterByDay: [0, 0, 0, 0, 0, 0, 0],
+        moodByDay: ["", "", "", "", "", "", ""],
+        grocChecks: {},
+        extraGroceries: [],
+        customRecipes: []
+      };
+    }
+
+    var memoryFallbackStore = {};
+    function readStore(key) {
+      try {
+        if (typeof localStorage !== "undefined") return localStorage.getItem(key);
+      } catch (_) {}
+      return memoryFallbackStore[key] || null;
+    }
+    function writeStore(key, val) {
+      memoryFallbackStore[key] = String(val);
+      try {
+        if (typeof localStorage !== "undefined") localStorage.setItem(key, String(val));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      var base = createDefaultState();
+      var raw = readStore(STORAGE_KEY);
+      if (!raw) return base;
+      try {
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return base;
+        var keys = Object.keys(base);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (parsed[k] !== undefined) base[k] = parsed[k];
+        }
+        base.selectedDay = todayDowMondayZero();
+      } catch (_) {}
+      return base;
+    }
+
+    var state = loadState();
+    function saveState() { writeStore(STORAGE_KEY, JSON.stringify(state)); }
+
+    function $(id) { return document.getElementById(id); }
+    function setText(id, txt) { var el = $(id); if (el) el.textContent = txt; }
+
+    function showToast(msg) {
+      var box = $("toastBox");
+      if (!box) return;
+      var d = document.createElement("div");
+      d.className = "toast";
+      d.textContent = msg;
+      box.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2300);
+    }
+
+    function allRecipes() {
+      return BUILTIN_RECIPES.concat(state.customRecipes || []);
+    }
+
+    function getRecipeById(id) {
+      var list = allRecipes();
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) return list[i];
+      }
+      return BUILTIN_RECIPES[0];
+    }
+
+    function getDaySlotRecipeId(dayIdx, slotIdx) {
+      if (state.gentleDays[dayIdx] && slotIdx === 2) {
+        return (dayIdx & 1) === 0 ? 20 : 21;
+      }
+      var row = state.weekMeals[dayIdx] || [0, 7, 14, 22];
+      return row[slotIdx];
+    }
+
+    function getWorkoutById(woId) {
+      for (var i = 0; i < WORKOUT_LIBRARY.length; i++) {
+        if (WORKOUT_LIBRARY[i].id === woId) return WORKOUT_LIBRARY[i];
+      }
+      return WORKOUT_LIBRARY[0];
+    }
+
+    function getScheduledWorkoutForDay(dayIdx) {
+      if (state.gentleDays[dayIdx]) return getWorkoutById("gentle_recovery");
+      var sched = WEEKLY_WO_SCHEDULES[state.woFreq] || WEEKLY_WO_SCHEDULES[4];
+      return getWorkoutById(sched[dayIdx % 7]);
+    }
+
+    // ---- Zero-Float 24-Bit RIFF/WAVE Soft Bell Chime Synthesizer ----
+    var audioCtx = null;
+    function playGentleChimeInt24(isComplete) {
+      if (!state.soundOn) return;
+      try {
+        var AC = root.AudioContext || root.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        var sr = 24000;
+        var durSamples = isComplete ? 9600 : 4800;
+        var bytesPerSample = 3;
+        var dataSize = durSamples * bytesPerSample;
+        var wav = new Uint8Array(44 + dataSize);
+        var dv = new DataView(wav.buffer);
+
+        function w4(off, s) {
+          for (var i = 0; i < 4; i++) wav[off + i] = s.charCodeAt(i);
+        }
+        w4(0, "RIFF");
+        dv.setUint32(4, 36 + dataSize, true);
+        w4(8, "WAVE");
+        w4(12, "fmt ");
+        dv.setUint32(16, 16, true);
+        dv.setUint16(20, 1, true);
+        dv.setUint16(22, 1, true);
+        dv.setUint32(24, sr, true);
+        dv.setUint32(28, sr * bytesPerSample, true);
+        dv.setUint16(32, bytesPerSample, true);
+        dv.setUint16(34, 24, true);
+        w4(36, "data");
+        dv.setUint32(40, dataSize, true);
+
+        var hz1 = 528;
+        var hz2 = isComplete ? 792 : 660;
+        var p1 = 0, p2 = 0;
+        var step1 = Math.trunc((hz1 * 256 * 1024) / sr);
+        var step2 = Math.trunc((hz2 * 256 * 1024) / sr);
+        for (var n = 0; n < durSamples; n++) {
+          var env = durSamples - n;
+          var s1 = sin256(p1 >>> 10);
+          var s2 = sin256(p2 >>> 10);
+          p1 += step1;
+          p2 += step2;
+          var raw = Math.trunc(((s1 * 6 + s2 * 4) * env) / durSamples);
+          var s24 = Math.max(-8388607, Math.min(8388607, raw * 260));
+          var pos = 44 + n * 3;
+          wav[pos] = s24 & 255;
+          wav[pos + 1] = (s24 >>> 8) & 255;
+          wav[pos + 2] = (s24 >>> 16) & 255;
+        }
+        audioCtx.decodeAudioData(wav.buffer.slice(0), function (buf) {
+          var src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        });
+      } catch (_) {}
+    }
+
+    // ---- SISO Brick 4: Integer Grocery Aggregator ----
+    function aggregateWeeklyGroceries(weekMeals, servingsScale, extraItems) {
+      var scaleNum = Math.max(1, Math.trunc(servingsScale || 4));
+      var map = {};
+      for (var d = 0; d < 7; d++) {
+        for (var s = 0; s < 4; s++) {
+          var rec = getRecipeById(getDaySlotRecipeId(d, s));
+          var ings = rec.ings || [];
+          for (var k = 0; k < ings.length; k++) {
+            var item = ings[k];
+            var name = item[0];
+            var qty4 = Math.max(1, Math.trunc(item[1] || 1));
+            var unit = item[2] || "ct";
+            var aisle = item[3] || "Pantry & Grains";
+            var key = aisle + "::" + name.toLowerCase() + "::" + unit;
+            var scaledTenths = Math.trunc((qty4 * scaleNum * 10 + 2) / 4);
+            if (!map[key]) {
+              map[key] = { key: key, name: name, unit: unit, aisle: aisle, qtyTenths: 0, countMeals: 0 };
+            }
+            map[key].qtyTenths += scaledTenths;
+            map[key].countMeals += 1;
+          }
+        }
+      }
+      var extras = Array.isArray(extraItems) ? extraItems : [];
+      for (var e = 0; e < extras.length; e++) {
+        var ex = String(extras[e] || "").trim();
+        if (!ex) continue;
+        var eKey = "Household & Extras::" + ex.toLowerCase() + "::item";
+        map[eKey] = { key: eKey, name: ex, unit: "", aisle: "Household & Extras", qtyTenths: 10, countMeals: 1, isExtra: true, extraIdx: e };
+      }
+      return map;
+    }
+
+    function fmtQtyTenths(tenths, unit) {
+      if (!unit) return "";
+      var whole = Math.trunc((tenths + 5) / 10);
+      if (whole < 1) whole = 1;
+      return whole + " " + unit;
+    }
+
+    // ---- Menu Shuffling (Invertible Weyl Seed -> 7-Day Balanced Menu) ----
+    function applyWeylSeedToMenu(u32) {
+      if ((u32 >>> 0) === DEFAULT_SEED_U32) {
+        state.weekMeals = buildDefaultWeekMeals();
+        return;
+      }
+      var filt = state.dietFilter || "all";
+      function poolForSlot(slotName) {
+        var all = allRecipes().filter(function (r) { return r.slot === slotName; });
+        if (filt === "all") return all;
+        var sub = all.filter(function (r) { return Array.isArray(r.tags) && r.tags.indexOf(filt) >= 0; });
+        return sub.length >= 2 ? sub : all;
+      }
+      var bPool = poolForSlot("breakfast");
+      var lPool = poolForSlot("lunch");
+      var dPool = poolForSlot("dinner");
+      var sPool = poolForSlot("snack");
+
+      var cur = u32 >>> 0;
+      var nextWeek = [];
+      for (var d = 0; d < 7; d++) {
+        cur = weylStepFwd(cur);
+        var b = bPool[(cur + d * 3) % bPool.length].id;
+        var l = lPool[((cur >>> 4) + d * 5) % lPool.length].id;
+        var dn = dPool[((cur >>> 9) + d * 3) % dPool.length].id;
+        var sn = sPool[((cur >>> 14) + d * 5) % sPool.length].id;
+        nextWeek.push([b, l, dn, sn]);
+      }
+      state.weekMeals = nextWeek;
+    }
+
+    // ---- UI Rendering ----
+    var SLOT_LABELS = ["Breakfast", "Lunch", "Family Dinner", "High-Protein Snack"];
+    var openDrawerMap = {};
+    var activeSwapTarget = { day: 0, slot: 0 };
+
+    function renderDayStrip() {
+      var box = $("dayStripBar");
+      if (!box) return;
+      var html = [];
+      for (var d = 0; d < 7; d++) {
+        var doneCnt = 0;
+        for (var s = 0; s < 4; s++) {
+          if (state.mealChecks[d + "_" + s]) doneCnt++;
+        }
+        if (state.woDoneDays[d]) doneCnt++;
+        var isAct = (d === state.selectedDay);
+        var subDot = state.gentleDays[d] ? "☕ Gentle" : (doneCnt > 0 ? (doneCnt + "/5 ✓") : DAYS_7[d].short);
+        html.push(
+          '<button type="button" class="day-pill' + (isAct ? " active" : "") + '" data-day="' + d + '">' +
+            '<span>' + DAYS_7[d].short + '</span>' +
+            '<span class="day-dot">' + (d === todayDowMondayZero() ? "Today" : subDot) + '</span>' +
+          '</button>'
+        );
+      }
+      box.innerHTML = html.join("");
+    }
+
+    function renderTodayTab() {
+      var d = state.selectedDay;
+      var dayObj = DAYS_7[d];
+      var isGentle = Boolean(state.gentleDays[d]);
+      setText("todayHeading", dayObj.full + (d === todayDowMondayZero() ? " (Today)" : "") + (isGentle ? " • Gentle Reset Mode" : ""));
+      var gBtn = $("btnGentleDay");
+      if (gBtn) {
+        gBtn.classList.toggle("active", isGentle);
+        gBtn.textContent = isGentle ? "☕ Gentle Day Active (Tap for Regular)" : "☕ Busy / Low-Energy Pivot";
+      }
+
+      var totProt = 0, totFib = 0, checkedProt = 0, checkedFib = 0, maxPrep = 0;
+      var cards = [];
+      for (var s = 0; s < 4; s++) {
+        var rec = getRecipeById(getDaySlotRecipeId(d, s));
+        var chkKey = d + "_" + s;
+        var isDone = Boolean(state.mealChecks[chkKey]);
+        totProt += rec.protG;
+        totFib += rec.fiberG;
+        if (rec.prepMin > maxPrep) maxPrep = rec.prepMin;
+        if (isDone) {
+          checkedProt += rec.protG;
+          checkedFib += rec.fiberG;
+        }
+        var dKey = d + "_" + s;
+        var isOpen = Boolean(openDrawerMap[dKey]);
+        var ingNames = (rec.ings || []).map(function (ig) { return ig[0]; }).join(" • ");
+
+        cards.push(
+          '<div class="meal-slot-card' + (isDone ? " checked" : "") + '">' +
+            '<div class="meal-hdr">' +
+              '<div>' +
+                '<div class="meal-type-lbl">' + SLOT_LABELS[s] + (isGentle && s === 2 ? " • 15-MIN LIFESAVER" : "") + '</div>' +
+                '<div class="meal-title">' + rec.title + '</div>' +
+              '</div>' +
+              '<span class="badge b-teal mono">' + rec.prepMin + ' min • ' + rec.protG + 'g P</span>' +
+            '</div>' +
+            '<div class="meal-meta">' +
+              '<span>Fiber: <strong>' + rec.fiberG + 'g</strong></span>' +
+              '<span>•</span>' +
+              '<span>~' + rec.kcal + ' cal</span>' +
+            '</div>' +
+            '<div class="meal-actions">' +
+              '<button type="button" class="btn-sec' + (isDone ? " done" : "") + '" data-mealchk="' + chkKey + '">' + (isDone ? "✓ Enjoyed" : "Mark Made") + '</button>' +
+              '<button type="button" class="btn-sec" data-mealswap="' + chkKey + '">↻ Swap Recipe</button>' +
+              '<button type="button" class="btn-sec" data-mealview="' + chkKey + '">' + (isOpen ? "Hide Steps" : "3-Step Recipe") + '</button>' +
+            '</div>' +
+            (isOpen
+              ? ('<div class="recipe-drawer">' +
+                  '<div style="color:var(--muted);font-size:12px;margin-bottom:5px;"><strong>Ingredients:</strong> ' + ingNames + '</div>' +
+                  '<div><strong>Quick Steps:</strong> ' + rec.steps + '</div>' +
+                '</div>')
+              : '') +
+          '</div>'
+        );
+      }
+      if ($("todayMealsList")) $("todayMealsList").innerHTML = cards.join("");
+      setText("todayNutritionLine", "Planned Today: " + totProt + "g Protein • " + totFib + "g Fiber • Max prep " + maxPrep + " min");
+
+      // Today's Workout Card
+      var wo = getScheduledWorkoutForDay(d);
+      setText("todayWoTitle", wo.title);
+      setText("todayWoDurBadge", wo.totalMin + " min • " + wo.style);
+      setText("todayWoDesc", wo.desc);
+      var pv = [];
+      for (var w = 0; w < Math.min(4, wo.steps.length); w++) {
+        pv.push('<div>• <strong>' + wo.steps[w].name + '</strong></div>');
+      }
+      if ($("todayWoPreview")) $("todayWoPreview").innerHTML = pv.join("");
+      var woDoneBtn = $("btnMarkTodayWoDone");
+      if (woDoneBtn) {
+        var wd = Boolean(state.woDoneDays[d]);
+        woDoneBtn.classList.toggle("done", wd);
+        woDoneBtn.textContent = wd ? "✓ Workout Done!" : "✓ Mark Done";
+      }
+
+      // Hydration Cups
+      var targetW = Math.max(4, Math.min(14, Math.trunc(state.targetWater || 8)));
+      var curW = Math.max(0, Math.trunc(state.waterByDay[d] || 0));
+      setText("waterCountLbl", curW + " / " + targetW + " glasses (" + (curW * 8) + " oz)");
+      var cupsHtml = [];
+      for (var c = 1; c <= targetW; c++) {
+        cupsHtml.push('<button type="button" class="cup-btn' + (c <= curW ? " filled" : "") + '" data-cup="' + c + '">' + c + '</button>');
+      }
+      if ($("waterCupsGrid")) $("waterCupsGrid").innerHTML = cupsHtml.join("");
+
+      // Protein & Fiber Progress
+      var tProt = Math.max(50, Math.trunc(state.targetProt || 105));
+      var tFib = Math.max(15, Math.trunc(state.targetFiber || 28));
+      var pPct = Math.min(100, Math.trunc((checkedProt * 100) / tProt));
+      var fPct = Math.min(100, Math.trunc((checkedFib * 100) / tFib));
+      setText("protProgLbl", checkedProt + " / " + tProt + "g (" + pPct + "%)");
+      setText("fibProgLbl", checkedFib + " / " + tFib + "g (" + fPct + "%)");
+      if ($("protProgBar")) $("protProgBar").style.width = pPct + "%";
+      if ($("fibProgBar")) $("fibProgBar").style.width = fPct + "%";
+
+      // Weekly Check-In Streak Count
+      var weekPts = 0;
+      for (var di = 0; di < 7; di++) {
+        if (state.woDoneDays[di]) weekPts++;
+        for (var si = 0; si < 4; si++) {
+          if (state.mealChecks[di + "_" + si]) weekPts++;
+        }
+      }
+      setText("dailyStreakBadge", weekPts + " Wins Logged This Week");
+
+      // Mood Buttons
+      var moodBtns = document.querySelectorAll("#energyMoodBar button[data-mood]");
+      for (var m = 0; m < moodBtns.length; m++) {
+        moodBtns[m].classList.toggle("done", moodBtns[m].getAttribute("data-mood") === state.moodByDay[d]);
+      }
+    }
+
+    function renderMealsTab() {
+      setText("menuIdeaBadge", "Menu #" + state.menuStep + (state.menuStep === 0 ? " (Balanced Classic)" : ""));
+      if ($("selDietFilter")) $("selDietFilter").value = state.dietFilter || "all";
+      if ($("selServingsScale")) $("selServingsScale").value = String(state.servings || 4);
+
+      var html = [];
+      for (var d = 0; d < 7; d++) {
+        var dayProt = 0;
+        var slotsHtml = [];
+        for (var s = 0; s < 4; s++) {
+          var rec = getRecipeById(getDaySlotRecipeId(d, s));
+          dayProt += rec.protG;
+          slotsHtml.push(
+            '<div class="week-slot-row">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:10px;font-weight:800;color:var(--teal);text-transform:uppercase;">' + SLOT_LABELS[s] + ' • ' + rec.prepMin + 'm • ' + rec.protG + 'g P</div>' +
+                '<div style="font-size:13px;font-weight:700;color:var(--strong);">' + rec.title + '</div>' +
+              '</div>' +
+              '<button type="button" class="btn-sec" style="padding:5px 9px;font-size:12px;flex-shrink:0;" data-mealswap="' + d + '_' + s + '">Swap</button>' +
+            '</div>'
+          );
+        }
+        var wo = getScheduledWorkoutForDay(d);
+        html.push(
+          '<div class="week-day-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<h3>' + DAYS_7[d].full + '</h3>' +
+              '<div style="display:flex;gap:5px;align-items:center;">' +
+                '<span class="badge b-em mono">' + dayProt + 'g Protein</span>' +
+                '<span class="badge b-plum">' + wo.totalMin + 'm ' + wo.style + '</span>' +
+              '</div>' +
+            '</div>' +
+            slotsHtml.join("") +
+          '</div>'
+        );
+      }
+      if ($("weekPlanGrid")) $("weekPlanGrid").innerHTML = html.join("");
+    }
+
+    function renderGroceryTab() {
+      var map = aggregateWeeklyGroceries(state.weekMeals, state.servings, state.extraGroceries);
+      var aislesOrder = ["Produce", "Proteins", "Dairy & Fridge", "Pantry & Grains", "Household & Extras"];
+      var grouped = {};
+      for (var a = 0; a < aislesOrder.length; a++) grouped[aislesOrder[a]] = [];
+
+      var keys = Object.keys(map);
+      var totalCount = 0, checkedCount = 0;
+      for (var i = 0; i < keys.length; i++) {
+        var it = map[keys[i]];
+        totalCount++;
+        if (state.grocChecks[it.key]) checkedCount++;
+        if (!grouped[it.aisle]) grouped[it.aisle] = [];
+        grouped[it.aisle].push(it);
+      }
+
+      setText("grocSubtitle", "Scaled for " + state.servings + " serving(s) • " + checkedCount + " of " + totalCount + " items in cart");
+      setText("btnToggleHideChecked", "Hide Checked: " + (state.hideCheckedGroc ? "On" : "Off"));
+
+      var cards = [];
+      for (var ai = 0; ai < aislesOrder.length; ai++) {
+        var aName = aislesOrder[ai];
+        var list = grouped[aName] || [];
+        if (!list.length) continue;
+        list.sort(function (x, y) { return x.name.localeCompare(y.name); });
+        var rows = [];
+        for (var r = 0; r < list.length; r++) {
+          var g = list[r];
+          var isChk = Boolean(state.grocChecks[g.key]);
+          if (state.hideCheckedGroc && isChk) continue;
+          var qtyStr = fmtQtyTenths(g.qtyTenths, g.unit);
+          rows.push(
+            '<label class="groc-item' + (isChk ? " done-item" : "") + '">' +
+              '<input type="checkbox" data-grockey="' + g.key.replace(/"/g, "&quot;") + '"' + (isChk ? " checked" : "") + ' />' +
+              '<div class="groc-lbl" style="flex:1;">' +
+                '<strong>' + g.name + '</strong>' +
+                (qtyStr ? (' <span class="mono" style="color:var(--teal);font-size:12px;">(' + qtyStr + ')</span>') : '') +
+              '</div>' +
+              (g.isExtra
+                ? ('<button type="button" class="btn-sec" style="padding:2px 7px;font-size:11px;" data-rmextra="' + g.extraIdx + '">×</button>')
+                : ('<span style="font-size:11px;color:var(--muted);">' + g.countMeals + '×</span>')) +
+            '</label>'
+          );
+        }
+        cards.push(
+          '<div class="aisle-box">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+              '<h3>' + aName + '</h3>' +
+              '<span class="badge b-teal mono">' + list.length + ' items</span>' +
+            '</div>' +
+            (rows.length ? rows.join("") : '<div style="font-size:12px;color:var(--muted);">All items checked in this aisle ✓</div>') +
+          '</div>'
+        );
+      }
+      if ($("groceryAislesGrid")) $("groceryAislesGrid").innerHTML = cards.join("");
+    }
+
+    // ---- Guided Workout Interval Timer ----
+    var woPlayer = {
+      woId: "strength_a",
+      stepIdx: 0,
+      remSec: 180,
+      running: false,
+      timerId: null
+    };
+
+    function fmtClockMMSS(secIn) {
+      var s = Math.max(0, Math.trunc(secIn));
+      var mm = Math.trunc(s / 60);
+      var ss = s % 60;
+      return String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+    }
+
+    function stopWorkoutTimer() {
+      if (woPlayer.timerId !== null) {
+        clearInterval(woPlayer.timerId);
+        woPlayer.timerId = null;
+      }
+      woPlayer.running = false;
+      setText("btnTimerPlayPause", "▶ Start Timer");
+    }
+
+    function loadWorkoutIntoPlayer(woId, autoStart) {
+      stopWorkoutTimer();
+      var wo = getWorkoutById(woId);
+      woPlayer.woId = wo.id;
+      woPlayer.stepIdx = 0;
+      woPlayer.remSec = wo.steps[0].sec;
+      renderWorkoutsTab();
+      if (autoStart) toggleWorkoutTimer();
+    }
+
+    function renderWorkoutsTab() {
+      if ($("selWoFreq")) $("selWoFreq").value = String(state.woFreq || 4);
+      if ($("selWoGear")) $("selWoGear").value = state.woGear || "db";
+      setText("btnToggleSound", state.soundOn ? "🔔 Chime: On" : "🔕 Chime: Off");
+
+      var wo = getWorkoutById(woPlayer.woId);
+      var step = wo.steps[woPlayer.stepIdx] || wo.steps[0];
+      var isBw = (state.woGear === "bw");
+      setText("woActiveTitle", wo.title);
+      setText("woTotalMinBadge", wo.totalMin + " min • " + wo.style);
+      setText("timerPhaseBadge", (woPlayer.running ? "Active • " : "Ready • ") + "Step " + (woPlayer.stepIdx + 1) + " of " + wo.steps.length);
+      setText("timerExName", step.name);
+      setText("timerExCue", isBw ? step.bwCue : step.dbCue);
+      setText("timerClockReadout", fmtClockMMSS(woPlayer.remSec));
+
+      var elapsedInStep = Math.max(0, step.sec - woPlayer.remSec);
+      var pct = Math.min(100, Math.trunc((elapsedInStep * 100) / Math.max(1, step.sec)));
+      if ($("timerProgFill")) $("timerProgFill").style.width = pct + "%";
+
+      var stepsHtml = [];
+      for (var i = 0; i < wo.steps.length; i++) {
+        var stp = wo.steps[i];
+        stepsHtml.push(
+          '<div class="ex-row' + (i === woPlayer.stepIdx ? " active-ex" : "") + '" data-wostep="' + i + '" style="cursor:pointer;">' +
+            '<div>' +
+              '<div style="font-weight:700;font-size:13px;color:var(--strong);">' + (i + 1) + '. ' + stp.name + '</div>' +
+              '<div style="font-size:12px;color:var(--muted);">' + (isBw ? stp.bwCue : stp.dbCue) + '</div>' +
+            '</div>' +
+            '<span class="badge b-teal mono">' + fmtClockMMSS(stp.sec) + '</span>' +
+          '</div>'
+        );
+      }
+      if ($("woStepsList")) $("woStepsList").innerHTML = stepsHtml.join("");
+
+      // Right column: Weekly rhythm + all 6 workouts
+      var sched = WEEKLY_WO_SCHEDULES[state.woFreq] || WEEKLY_WO_SCHEDULES[4];
+      var libHtml = [];
+      for (var k = 0; k < WORKOUT_LIBRARY.length; k++) {
+        var wItem = WORKOUT_LIBRARY[k];
+        var assignedDays = [];
+        for (var d = 0; d < 7; d++) {
+          if (sched[d] === wItem.id) assignedDays.push(DAYS_7[d].short);
+        }
+        libHtml.push(
+          '<div class="subcard" style="display:flex;justify-content:space-between;align-items:center;gap:10px;' + (wItem.id === wo.id ? "border-color:var(--pri);" : "") + '">' +
+            '<div>' +
+              '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+                '<strong>' + wItem.title + '</strong>' +
+                '<span class="badge b-plum mono">' + wItem.totalMin + 'm</span>' +
+                (assignedDays.length ? ('<span class="badge b-em">' + assignedDays.join(", ") + '</span>') : '') +
+              '</div>' +
+              '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + wItem.desc + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-sec" data-loadwo="' + wItem.id + '" style="flex-shrink:0;">Load</button>' +
+          '</div>'
+        );
+      }
+      if ($("woLibraryList")) $("woLibraryList").innerHTML = libHtml.join("");
+    }
+
+    function toggleWorkoutTimer() {
+      if (woPlayer.running) {
+        stopWorkoutTimer();
+        renderWorkoutsTab();
+        return;
+      }
+      woPlayer.running = true;
+      setText("btnTimerPlayPause", "⏸ Pause");
+      playGentleChimeInt24(false);
+      woPlayer.timerId = setInterval(function () {
+        if (!woPlayer.running) return;
+        if (woPlayer.remSec > 1) {
+          woPlayer.remSec -= 1;
+          renderWorkoutsTab();
+          return;
+        }
+        var wo = getWorkoutById(woPlayer.woId);
+        if (woPlayer.stepIdx + 1 < wo.steps.length) {
+          woPlayer.stepIdx += 1;
+          woPlayer.remSec = wo.steps[woPlayer.stepIdx].sec;
+          playGentleChimeInt24(false);
+          renderWorkoutsTab();
+        } else {
+          woPlayer.remSec = 0;
+          stopWorkoutTimer();
+          state.woDoneDays[state.selectedDay] = true;
+          saveState();
+          playGentleChimeInt24(true);
+          renderAll();
+          showToast("Workout complete — awesome job today! 🎉");
+        }
+      }, 1000);
+      renderWorkoutsTab();
+    }
+
+    function switchTab(tabId) {
+      state.tab = tabId;
+      var ids = ["today", "meals", "grocery", "workouts"];
+      for (var i = 0; i < ids.length; i++) {
+        var sec = $("sec-" + ids[i]);
+        if (sec) sec.classList.toggle("hidden", ids[i] !== tabId);
+      }
+      var btns = document.querySelectorAll("nav.main-tabs button.nav-tab");
+      for (var b = 0; b < btns.length; b++) {
+        btns[b].classList.toggle("active", btns[b].getAttribute("data-tab") === tabId);
+      }
+      renderAll();
+    }
+
+    function openRecipeSwapModal(dayIdx, slotIdx) {
+      activeSwapTarget = { day: dayIdx, slot: slotIdx };
+      var slotType = ["breakfast", "lunch", "dinner", "snack"][slotIdx];
+      setText("swapModalTitle", "Swap " + DAYS_7[dayIdx].full + " " + SLOT_LABELS[slotIdx]);
+      var filt = state.dietFilter || "all";
+      var candidates = allRecipes().filter(function (r) {
+        if (r.slot !== slotType) return false;
+        if (filt === "all") return true;
+        return Array.isArray(r.tags) && r.tags.indexOf(filt) >= 0;
+      });
+      if (!candidates.length) {
+        candidates = allRecipes().filter(function (r) { return r.slot === slotType; });
+      }
+      var curId = getDaySlotRecipeId(dayIdx, slotIdx);
+      var html = [];
+      for (var i = 0; i < candidates.length; i++) {
+        var r = candidates[i];
+        html.push(
+          '<div class="subcard" style="display:flex;justify-content:space-between;align-items:center;gap:10px;' + (r.id === curId ? "border-color:var(--pri);" : "") + '">' +
+            '<div>' +
+              '<div style="font-weight:700;color:var(--strong);">' + r.title + '</div>' +
+              '<div style="font-size:12px;color:var(--muted);">' + r.prepMin + ' min • ' + r.protG + 'g Protein • ' + r.fiberG + 'g Fiber</div>' +
+            '</div>' +
+            '<button type="button" class="btn-pri" data-pickrec="' + r.id + '" style="flex-shrink:0;">Select</button>' +
+          '</div>'
+        );
+      }
+      if ($("swapRecipesList")) $("swapRecipesList").innerHTML = html.join("");
+      if ($("swapModal")) $("swapModal").classList.remove("hidden");
+    }
+
+    function renderAll() {
+      renderDayStrip();
+      renderTodayTab();
+      renderMealsTab();
+      renderGroceryTab();
+      renderWorkoutsTab();
+      if ($("inpShareCode")) $("inpShareCode").value = encodePlanSharePacket(state);
+    }
+
+    // ---- Theme Initialization ----
+    function applyTheme(mode) {
+      var dark = (mode === "dark");
+      document.body.classList.toggle("theme-dark", dark);
+      setText("btnThemeToggle", dark ? "🌙 Dark" : "☀ Light");
+      writeStore(THEME_KEY, dark ? "dark" : "light");
+    }
+    applyTheme(readStore(THEME_KEY) || "light");
+
+    // ---- Event Wiring ----
+    $("btnThemeToggle").addEventListener("click", function () {
+      applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+    });
+
+    var navBtns = document.querySelectorAll("nav.main-tabs button.nav-tab");
+    for (var nb = 0; nb < navBtns.length; nb++) {
+      navBtns[nb].addEventListener("click", function () { switchTab(this.getAttribute("data-tab")); });
+    }
+
+    $("dayStripBar").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-day]");
+      if (!btn) return;
+      state.selectedDay = parseInt(btn.getAttribute("data-day"), 10) || 0;
+      var wo = getScheduledWorkoutForDay(state.selectedDay);
+      if (!woPlayer.running) loadWorkoutIntoPlayer(wo.id, false);
+      renderAll();
+    });
+
+    $("btnGentleDay").addEventListener("click", function () {
+      var d = state.selectedDay;
+      state.gentleDays[d] = !state.gentleDays[d];
+      saveState();
+      if (!woPlayer.running) loadWorkoutIntoPlayer(getScheduledWorkoutForDay(d).id, false);
+      renderAll();
+      showToast(state.gentleDays[d] ? "Switched today to 15-min Lifesaver Dinner + Gentle Walk & Stretch ☕" : "Restored regular meal & workout plan ✓");
+    });
+
+    $("todayMealsList").addEventListener("click", function (e) {
+      var chk = e.target.closest("button[data-mealchk]");
+      if (chk) {
+        var k = chk.getAttribute("data-mealchk");
+        state.mealChecks[k] = !state.mealChecks[k];
+        saveState();
+        renderAll();
+        return;
+      }
+      var swp = e.target.closest("button[data-mealswap]");
+      if (swp) {
+        var parts = swp.getAttribute("data-mealswap").split("_");
+        openRecipeSwapModal(parseInt(parts[0], 10), parseInt(parts[1], 10));
+        return;
+      }
+      var vw = e.target.closest("button[data-mealview]");
+      if (vw) {
+        var vk = vw.getAttribute("data-mealview");
+        openDrawerMap[vk] = !openDrawerMap[vk];
+        renderTodayTab();
+      }
+    });
+
+    $("btnStartTodayWorkout").addEventListener("click", function () {
+      var wo = getScheduledWorkoutForDay(state.selectedDay);
+      switchTab("workouts");
+      loadWorkoutIntoPlayer(wo.id, true);
+    });
+
+    $("btnMarkTodayWoDone").addEventListener("click", function () {
+      var d = state.selectedDay;
+      state.woDoneDays[d] = !state.woDoneDays[d];
+      saveState();
+      renderAll();
+      if (state.woDoneDays[d]) showToast("Movement logged for " + DAYS_7[d].full + "! 💪");
+    });
+
+    $("waterCupsGrid").addEventListener("click", function (e) {
+      var cup = e.target.closest("button[data-cup]");
+      if (!cup) return;
+      var val = parseInt(cup.getAttribute("data-cup"), 10) || 0;
+      var cur = state.waterByDay[state.selectedDay] || 0;
+      state.waterByDay[state.selectedDay] = (cur === val) ? (val - 1) : val;
+      saveState();
+      renderTodayTab();
+    });
+
+    $("energyMoodBar").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-mood]");
+      if (!btn) return;
+      var m = btn.getAttribute("data-mood");
+      state.moodByDay[state.selectedDay] = m;
+      saveState();
+      renderTodayTab();
+      if (m === "tired" && !state.gentleDays[state.selectedDay]) {
+        showToast("Tip: Tap '☕ Busy / Low-Energy Pivot' anytime for a 15-min easy dinner & stretch!");
+      }
+    });
+
+    // Tab 2: Weekly Meal Plan Events
+    $("btnMenuNext").addEventListener("click", function () {
+      state.menuSeedU32 = weylStepFwd(state.menuSeedU32 || DEFAULT_SEED_U32);
+      state.menuStep = (state.menuStep || 0) + 1;
+      applyWeylSeedToMenu(state.menuSeedU32);
+      saveState();
+      renderAll();
+      showToast("Shuffled fresh 7-day menu (Menu #" + state.menuStep + ")!");
+    });
+
+    $("btnMenuPrev").addEventListener("click", function () {
+      state.menuSeedU32 = weylStepRev(state.menuSeedU32 || DEFAULT_SEED_U32);
+      state.menuStep = (state.menuStep || 0) - 1;
+      applyWeylSeedToMenu(state.menuSeedU32);
+      saveState();
+      renderAll();
+      showToast("Rewound to exact previous menu (Menu #" + state.menuStep + ") ✓");
+    });
+
+    $("selDietFilter").addEventListener("change", function () {
+      state.dietFilter = $("selDietFilter").value;
+      saveState();
+      renderAll();
+    });
+
+    $("selServingsScale").addEventListener("change", function () {
+      state.servings = parseInt($("selServingsScale").value, 10) || 4;
+      saveState();
+      renderAll();
+      showToast("Grocery quantities scaled to " + state.servings + " serving(s)!");
+    });
+
+    $("weekPlanGrid").addEventListener("click", function (e) {
+      var swp = e.target.closest("button[data-mealswap]");
+      if (!swp) return;
+      var parts = swp.getAttribute("data-mealswap").split("_");
+      openRecipeSwapModal(parseInt(parts[0], 10), parseInt(parts[1], 10));
+    });
+
+    $("swapRecipesList").addEventListener("click", function (e) {
+      var pick = e.target.closest("button[data-pickrec]");
+      if (!pick) return;
+      var recId = parseInt(pick.getAttribute("data-pickrec"), 10);
+      if (activeSwapTarget.slot === 2) state.gentleDays[activeSwapTarget.day] = false;
+      state.weekMeals[activeSwapTarget.day][activeSwapTarget.slot] = recId;
+      saveState();
+      $("swapModal").classList.add("hidden");
+      renderAll();
+      showToast("Updated " + DAYS_7[activeSwapTarget.day].short + " " + SLOT_LABELS[activeSwapTarget.slot] + " ✓");
+    });
+
+    $("btnCloseSwapModal").addEventListener("click", function () { $("swapModal").classList.add("hidden"); });
+    $("swapModal").addEventListener("click", function (e) { if (e.target === $("swapModal")) $("swapModal").classList.add("hidden"); });
+
+    // Custom Family Recipe Modal
+    $("btnOpenCustomRecipe").addEventListener("click", function () { $("customRecipeModal").classList.remove("hidden"); });
+    $("btnCloseCustomModal").addEventListener("click", function () { $("customRecipeModal").classList.add("hidden"); });
+    $("customRecipeModal").addEventListener("click", function (e) { if (e.target === $("customRecipeModal")) $("customRecipeModal").classList.add("hidden"); });
+
+    $("btnSaveCustomRecipe").addEventListener("click", function () {
+      var title = String($("inpCustName").value || "").trim();
+      if (!title) { showToast("Please enter a recipe title."); return; }
+      var slot = $("selCustSlot").value || "dinner";
+      var prep = Math.max(2, parseInt($("inpCustPrep").value, 10) || 25);
+      var prot = Math.max(2, parseInt($("inpCustProt").value, 10) || 30);
+      var rawIngs = String($("inpCustIngs").value || "").split(",");
+      var ings = [];
+      for (var i = 0; i < rawIngs.length; i++) {
+        var nm = rawIngs[i].trim();
+        if (nm) ings.push([nm, 1, "pack", "Household & Extras"]);
+      }
+      if (!ings.length) ings.push([title + " ingredients", 1, "set", "Household & Extras"]);
+      var steps = String($("inpCustSteps").value || "").trim() || "Prepare ingredients and cook until warm and delicious.";
+      var newId = 100 + (state.customRecipes ? state.customRecipes.length : 0);
+      var rec = { id: newId, slot: slot, title: title, prepMin: prep, protG: prot, fiberG: 6, kcal: 480, tags: ["gf", "df", "fast20"], ings: ings, steps: steps };
+      state.customRecipes.push(rec);
+      var slotIdx = ["breakfast", "lunch", "dinner", "snack"].indexOf(slot);
+      if (slotIdx >= 0) state.weekMeals[state.selectedDay][slotIdx] = newId;
+      saveState();
+      $("inpCustName").value = "";
+      $("inpCustIngs").value = "";
+      $("inpCustSteps").value = "";
+      $("customRecipeModal").classList.add("hidden");
+      renderAll();
+      showToast("Added '" + title + "' to your recipes & today's plan!");
+    });
+
+    // Tab 3: Grocery Events
+    $("groceryAislesGrid").addEventListener("change", function (e) {
+      var chk = e.target.closest("input[data-grockey]");
+      if (!chk) return;
+      state.grocChecks[chk.getAttribute("data-grockey")] = chk.checked;
+      saveState();
+      renderGroceryTab();
+    });
+
+    $("groceryAislesGrid").addEventListener("click", function (e) {
+      var rm = e.target.closest("button[data-rmextra]");
+      if (!rm) return;
+      e.preventDefault();
+      var idx = parseInt(rm.getAttribute("data-rmextra"), 10);
+      state.extraGroceries.splice(idx, 1);
+      saveState();
+      renderGroceryTab();
+    });
+
+    function addExtraGroceryItem() {
+      var val = String($("inpExtraGrocery").value || "").trim();
+      if (!val) return;
+      state.extraGroceries.push(val);
+      $("inpExtraGrocery").value = "";
+      saveState();
+      renderGroceryTab();
+      showToast("Added '" + val + "' to Grocery List");
+    }
+    $("btnAddExtraGrocery").addEventListener("click", addExtraGroceryItem);
+    $("inpExtraGrocery").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); addExtraGroceryItem(); }
+    });
+
+    $("btnToggleHideChecked").addEventListener("click", function () {
+      state.hideCheckedGroc = !state.hideCheckedGroc;
+      saveState();
+      renderGroceryTab();
+    });
+
+    $("btnClearGroceryChecks").addEventListener("click", function () {
+      state.grocChecks = {};
+      saveState();
+      renderGroceryTab();
+      showToast("Cleared all grocery checkmarks");
+    });
+
+    $("btnCopyGrocery").addEventListener("click", function () {
+      var map = aggregateWeeklyGroceries(state.weekMeals, state.servings, state.extraGroceries);
+      var aisles = ["Produce", "Proteins", "Dairy & Fridge", "Pantry & Grains", "Household & Extras"];
+      var lines = ["Nourish & Move — Weekly Grocery List (" + state.servings + " Servings)"];
+      var keys = Object.keys(map);
+      for (var a = 0; a < aisles.length; a++) {
+        var sub = [];
+        for (var i = 0; i < keys.length; i++) {
+          var it = map[keys[i]];
+          if (it.aisle === aisles[a] && !state.grocChecks[it.key]) {
+            var q = fmtQtyTenths(it.qtyTenths, it.unit);
+            sub.push("[ ] " + it.name + (q ? (" (" + q + ")") : ""));
+          }
+        }
+        if (sub.length) {
+          lines.push("");
+          lines.push("== " + aisles[a] + " ==");
+          for (var s = 0; s < sub.length; s++) lines.push(sub[s]);
+        }
+      }
+      var outTxt = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(outTxt);
+      }
+      showToast("Copied unchecked grocery items to clipboard!");
+    });
+
+    // Tab 4: Workout Player Events
+    $("selWoFreq").addEventListener("change", function () {
+      state.woFreq = parseInt($("selWoFreq").value, 10) || 4;
+      saveState();
+      if (!woPlayer.running) loadWorkoutIntoPlayer(getScheduledWorkoutForDay(state.selectedDay).id, false);
+      renderAll();
+    });
+
+    $("selWoGear").addEventListener("change", function () {
+      state.woGear = $("selWoGear").value || "db";
+      saveState();
+      renderWorkoutsTab();
+    });
+
+    $("btnToggleSound").addEventListener("click", function () {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderWorkoutsTab();
+      if (state.soundOn) playGentleChimeInt24(false);
+    });
+
+    $("btnTimerPlayPause").addEventListener("click", toggleWorkoutTimer);
+    $("btnTimerPrev").addEventListener("click", function () {
+      var wo = getWorkoutById(woPlayer.woId);
+      woPlayer.stepIdx = Math.max(0, woPlayer.stepIdx - 1);
+      woPlayer.remSec = wo.steps[woPlayer.stepIdx].sec;
+      renderWorkoutsTab();
+    });
+    $("btnTimerNext").addEventListener("click", function () {
+      var wo = getWorkoutById(woPlayer.woId);
+      if (woPlayer.stepIdx + 1 < wo.steps.length) {
+        woPlayer.stepIdx += 1;
+        woPlayer.remSec = wo.steps[woPlayer.stepIdx].sec;
+        renderWorkoutsTab();
+      }
+    });
+    $("btnTimerPlus15").addEventListener("click", function () {
+      woPlayer.remSec += 15;
+      renderWorkoutsTab();
+    });
+    $("btnTimerReset").addEventListener("click", function () {
+      loadWorkoutIntoPlayer(woPlayer.woId, false);
+    });
+
+    $("woStepsList").addEventListener("click", function (e) {
+      var row = e.target.closest("[data-wostep]");
+      if (!row) return;
+      var idx = parseInt(row.getAttribute("data-wostep"), 10) || 0;
+      var wo = getWorkoutById(woPlayer.woId);
+      woPlayer.stepIdx = idx;
+      woPlayer.remSec = wo.steps[idx].sec;
+      renderWorkoutsTab();
+    });
+
+    $("woLibraryList").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-loadwo]");
+      if (!btn) return;
+      loadWorkoutIntoPlayer(btn.getAttribute("data-loadwo"), false);
+      showToast("Loaded workout into Guided Timer!");
+    });
+
+    // Settings, Targets & Backup Modal
+    $("btnOpenSettings").addEventListener("click", function () {
+      $("inpTargetProt").value = String(state.targetProt || 105);
+      $("inpTargetFiber").value = String(state.targetFiber || 28);
+      $("inpTargetWater").value = String(state.targetWater || 8);
+      $("inpShareCode").value = encodePlanSharePacket(state);
+      $("settingsModal").classList.remove("hidden");
+    });
+    $("btnCloseSettings").addEventListener("click", function () { $("settingsModal").classList.add("hidden"); });
+    $("settingsModal").addEventListener("click", function (e) { if (e.target === $("settingsModal")) $("settingsModal").classList.add("hidden"); });
+
+    function saveTargetInputs() {
+      state.targetProt = Math.max(50, Math.min(240, parseInt($("inpTargetProt").value, 10) || 105));
+      state.targetFiber = Math.max(15, Math.min(70, parseInt($("inpTargetFiber").value, 10) || 28));
+      state.targetWater = Math.max(4, Math.min(14, parseInt($("inpTargetWater").value, 10) || 8));
+      saveState();
+      renderTodayTab();
+    }
+    $("inpTargetProt").addEventListener("change", saveTargetInputs);
+    $("inpTargetFiber").addEventListener("change", saveTargetInputs);
+    $("inpTargetWater").addEventListener("change", saveTargetInputs);
+
+    $("btnCopyShareCode").addEventListener("click", function () {
+      var code = encodePlanSharePacket(state);
+      $("inpShareCode").value = code;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code);
+      showToast("Copied weekly plan code!");
+    });
+
+    $("btnApplyShareCode").addEventListener("click", function () {
+      try {
+        var res = decodeAndHealPlanSharePacket($("inpShareCode").value);
+        state.weekMeals = res.weekMeals;
+        state.woFreq = res.woFreq;
+        state.servings = res.servings;
+        state.woGear = res.woGear;
+        saveState();
+        renderAll();
+        showToast(res.healedBit >= 0 ? ("Loaded & auto-repaired plan code (bit " + res.healedBit + ") ✓") : "Loaded shared weekly plan ✓");
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Invalid share code");
+      }
+    });
+
+    $("btnExportJson").addEventListener("click", function () {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "nourish_and_move_backup.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      showToast("Downloaded full backup file (.json)");
+    });
+
+    $("inpImportJson").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || "{}"));
+          if (parsed && Array.isArray(parsed.weekMeals)) {
+            var base = createDefaultState();
+            var ks = Object.keys(base);
+            for (var i = 0; i < ks.length; i++) {
+              if (parsed[ks[i]] !== undefined) base[ks[i]] = parsed[ks[i]];
+            }
+            state = base;
+            saveState();
+            renderAll();
+            showToast("Restored backup cleanly ✓");
+          }
+        } catch (_) {
+          showToast("Could not parse backup JSON.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    $("btnResetWeekChecks").addEventListener("click", function () {
+      state.mealChecks = {};
+      state.woDoneDays = [false, false, false, false, false, false, false];
+      state.gentleDays = [false, false, false, false, false, false, false];
+      state.waterByDay = [0, 0, 0, 0, 0, 0, 0];
+      state.moodByDay = ["", "", "", "", "", "", ""];
+      state.grocChecks = {};
+      saveState();
+      renderAll();
+      $("settingsModal").classList.add("hidden");
+      showToast("Cleared checkmarks for a fresh new week!");
+    });
+
+    root.addEventListener("keydown", function (e) {
+      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+      if (e.key === "Escape") {
+        $("swapModal").classList.add("hidden");
+        $("customRecipeModal").classList.add("hidden");
+        $("settingsModal").classList.add("hidden");
+        return;
+      }
+      if (e.altKey && (e.key === "m" || e.key === "M")) {
+        e.preventDefault();
+        applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+        return;
+      }
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key === "1") switchTab("today");
+        else if (e.key === "2") switchTab("meals");
+        else if (e.key === "3") switchTab("grocery");
+        else if (e.key === "4") switchTab("workouts");
+      }
+    });
+
+    // ---- SISO In-Browser Verification Hook (for tests/verify_ui_cdp.js) ----
+    root.__DQF_APP_VERIFY__ = function () {
+      // 1. Verify GF(2) Weyl reversibility
+      var seed = DEFAULT_SEED_U32;
+      for (var i = 0; i < 16; i++) {
+        var fwd = weylStepFwd(seed);
+        if (weylStepRev(fwd) !== seed) return { allOk: false, count: 4 };
+        seed = fwd;
+      }
+      // 2. Verify Chiral16 17-byte share code round-trip + 1-bit self-healing across all 136 bits
+      var sample = { weekMeals: buildDefaultWeekMeals(), woFreq: 4, servings: 4, woGear: "db" };
+      var hex = encodePlanSharePacket(sample);
+      var rawB = hexToBytes(hex);
+      for (var bit = 0; bit < 136; bit++) {
+        var mutated = new Uint8Array(rawB);
+        mutated[bit >>> 3] ^= (1 << (7 - (bit & 7)));
+        var dec = decodeAndHealPlanSharePacket(bytesToHex(mutated));
+        if (dec.healedBit !== bit || dec.woFreq !== 4 || dec.weekMeals[0][2] !== 14) {
+          return { allOk: false, count: 4 };
+        }
+      }
+      // 3. Verify Grocery integer scaling & L01 conservation
+      var g4 = aggregateWeeklyGroceries(sample.weekMeals, 4, []);
+      var g2 = aggregateWeeklyGroceries(sample.weekMeals, 2, []);
+      if (Object.keys(g4).length < 15 || Object.keys(g2).length !== Object.keys(g4).length) {
+        return { allOk: false, count: 4 };
+      }
+      var b4 = splitWeeklyEffortBudget(140);
+      if (b4[0] + b4[1] + b4[2] + b4[3] !== 140) return { allOk: false, count: 4 };
+      return { allOk: true, count: 4 };
+    };
+
+    // Boot
+    loadWorkoutIntoPlayer(getScheduledWorkoutForDay(state.selectedDay).id, false);
+    renderAll();
+  })(typeof globalThis !== "undefined" ? globalThis : window);
+  </script>
+</body>
+</html>
