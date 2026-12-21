@@ -1739,8 +1739,46 @@
       return getWorkoutById(sched[dayIdx % 7]);
     }
 
-    // ---- Zero-Float 24-Bit RIFF/WAVE Soft Bell Chime Synthesizer ----
+    // ---- Zero-Float 48 kHz 24-Bit Stereo FM Rhodes & Keystone Bell Chime Synthesizer (@dqf/audio-sfx engine) ----
     var audioCtx = null;
+    var chimeBufCache = Object.create(null);
+    function sin16384(phase14) {
+      var p = phase14 & 16383;
+      var idx = p >>> 6, frac = p & 63;
+      var s0 = sin256(idx), s1 = sin256(idx + 1);
+      return s0 + Math.trunc(((s1 - s0) * frac) / 64);
+    }
+    function mixRhodesBellInt24(mixL, mixR, startS, durMs, freqTenths, amp24, isBell, panDir) {
+      var nTot = mixL.length, sr = 48000;
+      var cnt = Math.min(nTot - startS, Math.max(64, Math.trunc((sr * durMs) / 1000)));
+      if (cnt <= 0) return;
+      var inc24 = Math.max(16, Math.trunc((freqTenths * 16777216) / (sr * 10)));
+      var ph1 = 0, ph2 = 0, phB = 0, eBody = 16384, eTine = 16384;
+      var haasL = panDir > 0 ? 14 : 0, haasR = panDir < 0 ? 14 : 0;
+      var gL = panDir > 0 ? 840 : 1024, gR = panDir < 0 ? 840 : 1024;
+      for (var i = 0; i < cnt; i++) {
+        var atk = i < 24 ? Math.trunc((i * 1024) / 24) : 1024;
+        var rel = (cnt - i) < 160 ? Math.trunc(((cnt - i) * 1024) / 160) : 1024;
+        var win = (atk * rel) >> 10;
+        ph1 = (ph1 + inc24) & 16777215;
+        ph2 = (ph2 + inc24 * 2) & 16777215;
+        phB = (phB + inc24 * 7) & 16777215;
+        var s1 = sin16384((ph1 >>> 10) & 16383), s2 = sin16384((ph2 >>> 10) & 16383), sB = sin16384((phB >>> 10) & 16383);
+        var eb10 = eBody >> 4, et10 = eTine >> 4, raw = 0;
+        if (isBell) {
+          var s74 = sin16384(((ph1 * 7) >>> 12) & 16383);
+          raw = ((((s1 * 560 + s74 * 420) >> 10) * eb10) >> 10) + (((sB * 220) >> 10) * et10 >> 10);
+        } else {
+          var fm = ((ph1 >>> 10) + ((s2 * et10) >> 11)) & 16383;
+          raw = ((((sin16384(fm) * 720 + s2 * 190) >> 10) * eb10) >> 10) + (((sB * 150) >> 10) * et10 >> 10);
+        }
+        var s24 = Math.trunc((((raw * win) >> 10) * amp24) / 1024);
+        if (startS + i + haasL < nTot) mixL[startS + i + haasL] += (s24 * gL) >> 10;
+        if (startS + i + haasR < nTot) mixR[startS + i + haasR] += (s24 * gR) >> 10;
+        eBody = (eBody * (isBell ? 16372 : 16375)) >> 14;
+        eTine = (eTine * (isBell ? 16340 : 16295)) >> 14;
+      }
+    }
     function playGentleChimeInt24(isComplete) {
       if (!state.soundOn) return;
       try {
@@ -1748,14 +1786,36 @@
         if (!AC) return;
         if (!audioCtx) audioCtx = new AC();
         if (audioCtx.state === "suspended") audioCtx.resume();
+        var cacheKey = isComplete ? "timer_complete" : "timer_rest";
+        function playDecoded(buf) {
+          var src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        }
+        if (chimeBufCache[cacheKey]) {
+          playDecoded(chimeBufCache[cacheKey]);
+          return;
+        }
 
-        var sr = 24000;
-        var durSamples = isComplete ? 9600 : 4800;
-        var bytesPerSample = 3;
-        var dataSize = durSamples * bytesPerSample;
+        var sr = 48000;
+        var durMs = isComplete ? 520 : 260;
+        var frames = Math.trunc((sr * durMs) / 1000);
+        var mixL = new Int32Array(frames), mixR = new Int32Array(frames);
+        var msS = function (ms) { return Math.trunc((sr * ms) / 1000); };
+        if (isComplete) {
+          mixRhodesBellInt24(mixL, mixR, 0, 360, 5280, 3200000, false, -1);
+          mixRhodesBellInt24(mixL, mixR, msS(75), 340, 6600, 3400000, false, 1);
+          mixRhodesBellInt24(mixL, mixR, msS(150), 310, 7920, 3600000, false, -1);
+          mixRhodesBellInt24(mixL, mixR, msS(225), 290, 10560, 4000000, true, 1);
+        } else {
+          mixRhodesBellInt24(mixL, mixR, 0, 170, 6600, 3400000, false, 1);
+          mixRhodesBellInt24(mixL, mixR, msS(80), 175, 5280, 3600000, false, -1);
+        }
+
+        var dataSize = frames * 6;
         var wav = new Uint8Array(44 + dataSize);
         var dv = new DataView(wav.buffer);
-
         function w4(off, s) {
           for (var i = 0; i < 4; i++) wav[off + i] = s.charCodeAt(i);
         }
@@ -1765,37 +1825,26 @@
         w4(12, "fmt ");
         dv.setUint32(16, 16, true);
         dv.setUint16(20, 1, true);
-        dv.setUint16(22, 1, true);
+        dv.setUint16(22, 2, true);
         dv.setUint32(24, sr, true);
-        dv.setUint32(28, sr * bytesPerSample, true);
-        dv.setUint16(32, bytesPerSample, true);
+        dv.setUint32(28, sr * 6, true);
+        dv.setUint16(32, 6, true);
         dv.setUint16(34, 24, true);
         w4(36, "data");
         dv.setUint32(40, dataSize, true);
 
-        var hz1 = 528;
-        var hz2 = isComplete ? 792 : 660;
-        var p1 = 0, p2 = 0;
-        var step1 = Math.trunc((hz1 * 256 * 1024) / sr);
-        var step2 = Math.trunc((hz2 * 256 * 1024) / sr);
-        for (var n = 0; n < durSamples; n++) {
-          var env = durSamples - n;
-          var s1 = sin256(p1 >>> 10);
-          var s2 = sin256(p2 >>> 10);
-          p1 += step1;
-          p2 += step2;
-          var raw = Math.trunc(((s1 * 6 + s2 * 4) * env) / durSamples);
-          var s24 = Math.max(-8388607, Math.min(8388607, raw * 260));
-          var pos = 44 + n * 3;
-          wav[pos] = s24 & 255;
-          wav[pos + 1] = (s24 >>> 8) & 255;
-          wav[pos + 2] = (s24 >>> 16) & 255;
+        for (var n = 0; n < frames; n++) {
+          var sL = Math.max(-8388607, Math.min(8388607, mixL[n]));
+          var sR = Math.max(-8388607, Math.min(8388607, mixR[n]));
+          var vL = sL < 0 ? (sL + 16777216) : sL;
+          var vR = sR < 0 ? (sR + 16777216) : sR;
+          var pos = 44 + n * 6;
+          wav[pos] = vL & 255; wav[pos + 1] = (vL >>> 8) & 255; wav[pos + 2] = (vL >>> 16) & 255;
+          wav[pos + 3] = vR & 255; wav[pos + 4] = (vR >>> 8) & 255; wav[pos + 5] = (vR >>> 16) & 255;
         }
         audioCtx.decodeAudioData(wav.buffer.slice(0), function (buf) {
-          var src = audioCtx.createBufferSource();
-          src.buffer = buf;
-          src.connect(audioCtx.destination);
-          src.start(0);
+          chimeBufCache[cacheKey] = buf;
+          playDecoded(buf);
         });
       } catch (_) {}
     }
