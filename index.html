@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Nourish &amp; Move" />
   <meta name="theme-color" content="#0f766e" />
-  <title>Nourish &amp; Move — Weekly Family Meals, Auto Grocery List &amp; Flexible Home Fitness</title>
+  <title>Nourish &amp; Move 1.4.1 — Weekly Family Meals, Auto Grocery List &amp; Flexible Home Fitness</title>
   <meta name="description" content="Private, offline-ready weekly meal planner (20-30 min whole-food high-protein meals), auto-generated aisle-sorted grocery list, and flexible 20-35 min home &amp; walking workouts." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M18 38c0-12 10-22 26-22 0 16-10 26-26 26z' fill='%2399f6e4'/%3E%3Cpath d='M18 44c8-8 16-14 26-18' stroke='%23042f2e' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <style>
@@ -35,6 +35,21 @@
       --pri: #0f766e;
       --pri-ink: #ffffff;
       --shadow: 0 4px 14px #0f172a0f;
+      --act-go: #166534;
+      --act-go-bg: #dcfce7;
+      --act-go-bd: #16a34a73;
+      --act-stop: #b91c1c;
+      --act-stop-bg: #fee2e2;
+      --act-stop-bd: #dc262666;
+      --act-edit: #1d4ed8;
+      --act-edit-bg: #ffffff;
+      --act-edit-ring: #1d4ed826;
+      --act-latch: #92400e;
+      --act-latch-bg: #fef3c7;
+      --act-latch-bd: #d9770666;
+      --act-neutral: #334155;
+      --act-neutral-bg: #f8fafc;
+      --act-neutral-bd: #cbd5e1;
     }
     body.theme-dark {
       --bg: #0b1215;
@@ -59,6 +74,21 @@
       --pri: #0d9488;
       --pri-ink: #ffffff;
       --shadow: 0 6px 18px #00000055;
+      --act-go: #34d399;
+      --act-go-bg: #34d39924;
+      --act-go-bd: #34d39973;
+      --act-stop: #fb7185;
+      --act-stop-bg: #fb718524;
+      --act-stop-bd: #fb718573;
+      --act-edit: #38bdf8;
+      --act-edit-bg: #070c17;
+      --act-edit-ring: #22d3ee33;
+      --act-latch: #fbbf24;
+      --act-latch-bg: #fbbf2424;
+      --act-latch-bd: #fbbf2473;
+      --act-neutral: #cbd5e1;
+      --act-neutral-bg: #121c33;
+      --act-neutral-bd: #263b44;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -574,6 +604,11 @@
       border-color: var(--amber);
       color: var(--amber);
     }
+    .btn-go { background: var(--act-go-bg); color: var(--act-go); border: 1px solid var(--act-go-bd); border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 13px; }
+    .btn-stop { background: var(--act-stop-bg); color: var(--act-stop); border: 1px solid var(--act-stop-bd); border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 13px; }
+    .btn-latch { background: var(--act-latch-bg); color: var(--act-latch); border: 1px solid var(--act-latch-bd); border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 13px; }
+    .btn-neutral { background: var(--act-neutral-bg); color: var(--act-neutral); border: 1px solid var(--act-neutral-bd); border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 13px; }
+    input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus { border-color: var(--act-edit); box-shadow: 0 0 0 2px var(--act-edit-ring); outline: none; }
   </style>
 </head>
 <body>
@@ -584,7 +619,7 @@
       <div class="brand-row">
         <div class="brand-mark" aria-hidden="true">✿</div>
         <div>
-          <div class="brand-title">Nourish &amp; Move</div>
+          <div class="brand-title">Nourish &amp; Move <span class="mono" style="font-size:11px;color:var(--amber);">1.4.1</span></div>
           <div class="brand-sub" id="hdrSubSummary">Quick Whole-Food Meals • Auto Grocery • Flexible Fitness</div>
         </div>
       </div>
