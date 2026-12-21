@@ -1957,7 +1957,7 @@
         for (var k = 0; k < FEEDBACK_SECTIONS.length; k++) {
           if (FEEDBACK_SECTIONS[k].id === sid) { secTitle = FEEDBACK_SECTIONS[k].label; break; }
         }
-        var curNote = String(notes[sid] || "").replace(/"/g, "&quot;");
+        var curNote = String(notes[sid] || "").replace(/\x22/g, "&quot;");
         el.innerHTML =
           '<div class="fbk-row">' +
             '<span class="fbk-lbl">Section feedback:</span>' +
@@ -2316,7 +2316,7 @@
           var qtyStr = fmtQtyTenths(g.qtyTenths, g.unit);
           rows.push(
             '<label class="groc-item' + (isChk ? " done-item" : "") + '">' +
-              '<input type="checkbox" data-grockey="' + g.key.replace(/"/g, "&quot;") + '"' + (isChk ? " checked" : "") + ' />' +
+              '<input type="checkbox" data-grockey="' + g.key.replace(/\x22/g, "&quot;") + '"' + (isChk ? " checked" : "") + ' />' +
               '<div class="groc-lbl" style="flex:1;">' +
                 '<strong>' + g.name + '</strong>' +
                 (qtyStr ? (' <span class="mono" style="color:var(--teal);font-size:12px;">(' + qtyStr + ')</span>') : '') +
