@@ -710,6 +710,7 @@
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-gentle" id="btnLoadPantryWeek" title="Fill all 7 days using recipes made from what is already in your fridge, freezer &amp; pantry!">🏡 Use Our Kitchen Week</button>
             <button type="button" class="btn-sec" id="btnMenuPrev" title="Undo shuffle back to exact previous weekly menu">◀ Undo Shuffle</button>
             <button type="button" class="btn-pri" id="btnMenuNext" title="Generate a fresh balanced 7-day menu">↻ Shuffle Week</button>
             <button type="button" class="btn-sec" id="btnOpenCustomRecipe">+ Add Family Recipe</button>
@@ -719,7 +720,8 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:4px;">
           <span style="font-size:12px;font-weight:700;color:var(--muted);">Quick Filter / Focus:</span>
           <select id="selDietFilter" style="width:auto;min-width:210px;">
-            <option value="all" selected>All Balanced Whole-Food Recipes (28+)</option>
+            <option value="all" selected>All Balanced Whole-Food Recipes (40+)</option>
+            <option value="pantry">🏡 Cook From Our Kitchen (Stocked Now)</option>
             <option value="fast20">Express 20 Min or Less Only</option>
             <option value="gf">Gluten-Free Friendly</option>
             <option value="df">Dairy-Free Friendly / Easy Swap</option>
@@ -749,9 +751,22 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn-pri" id="btnCopyGrocery">📋 Copy Shopping List</button>
+            <button type="button" class="btn-gentle" id="btnToggleHidePantry" title="Hide ingredients you already have stocked in Our Kitchen">🏡 Hide 'At Home': Off</button>
+            <button type="button" class="btn-sec" id="btnTogglePantryDrawer" title="View or update the 48 items stocked in your fridge, freezer &amp; pantry">🏡 Kitchen Stock (48)</button>
             <button type="button" class="btn-sec" id="btnToggleHideChecked">Hide Checked: Off</button>
             <button type="button" class="btn-sec" id="btnClearGroceryChecks">Uncheck All</button>
           </div>
+        </div>
+
+        <div id="pantryStockDrawer" class="subcard hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <div>
+              <strong style="color:var(--strong);font-size:13px;">🏡 Our Kitchen Fridge, Freezer &amp; Pantry Stock</strong>
+              <div style="font-size:12px;color:var(--muted);">Pre-loaded from your kitchen photos • Tap any item when it runs out so it moves onto your active shopping list!</div>
+            </div>
+            <button type="button" class="btn-sec" id="btnRestoreAllPantry" style="padding:5px 9px;font-size:11px;">✓ Mark All Stocked</button>
+          </div>
+          <div id="pantryZonesBox" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1058,12 +1073,26 @@
     }
 
     function encodePlanSharePacket(planObj) {
-      // Packs 7 days x 4 recipe indices (0..63 each -> 2 bytes per day = 14B) + 1B settings + 2B Chiral16 = 17B
+      // Packs 7 days x 4 slot-local recipe indices (0..15 per slot -> 2 bytes per day = 14B) + 1B settings + 2B Chiral16 = 17B
+      var slots4 = ["breakfast", "lunch", "dinner", "snack"];
+      var slotLists = [
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === slots4[0]; }),
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === slots4[1]; }),
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === slots4[2]; }),
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === slots4[3]; })
+      ];
+      function slotLocalIdx(slotNum, recId) {
+        var arr = slotLists[slotNum];
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i].id === recId) return i & 15;
+        }
+        return 0;
+      }
       var payload = new Uint8Array(15);
       var days = planObj.weekMeals || [];
       for (var d = 0; d < 7; d++) {
         var dm = days[d] || [0, 7, 14, 22];
-        var word16 = ((dm[0] & 15) << 12) | (((dm[1] - 7) & 15) << 8) | (((dm[2] - 14) & 15) << 4) | ((dm[3] - 22) & 15);
+        var word16 = (slotLocalIdx(0, dm[0]) << 12) | (slotLocalIdx(1, dm[1]) << 8) | (slotLocalIdx(2, dm[2]) << 4) | slotLocalIdx(3, dm[3]);
         payload[d * 2] = (word16 >>> 8) & 255;
         payload[d * 2 + 1] = word16 & 255;
       }
@@ -1099,14 +1128,20 @@
         }
         if (healedBit < 0) throw new Error("Unrecoverable corruption in plan code");
       }
+      var slotLists = [
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === "breakfast"; }),
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === "lunch"; }),
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === "dinner"; }),
+        BUILTIN_RECIPES.filter(function (r) { return r.slot === "snack"; })
+      ];
       var weekMeals = [];
       for (var d = 0; d < 7; d++) {
         var w = ((bytes[d * 2] << 8) | bytes[d * 2 + 1]) & 65535;
-        var bIdx = ((w >>> 12) & 15) % 7;
-        var lIdx = 7 + (((w >>> 8) & 15) % 7);
-        var dIdx = 14 + (((w >>> 4) & 15) % 8);
-        var sIdx = 22 + ((w & 15) % 6);
-        weekMeals.push([bIdx, lIdx, dIdx, sIdx]);
+        var bRec = slotLists[0][((w >>> 12) & 15) % slotLists[0].length];
+        var lRec = slotLists[1][((w >>> 8) & 15) % slotLists[1].length];
+        var dRec = slotLists[2][((w >>> 4) & 15) % slotLists[2].length];
+        var sRec = slotLists[3][(w & 15) % slotLists[3].length];
+        weekMeals.push([bRec.id, lRec.id, dRec.id, sRec.id]);
       }
       var cfg = bytes[14];
       return {
@@ -1310,8 +1345,153 @@
         prepMin: 4, protG: 17, fiberG: 8, kcal: 190, tags: ["fast20", "gf", "df"],
         ings: [["Frozen edamame in pods", 16, "oz", "Produce"]],
         steps: "Steam edamame pods for 3 min and toss with flaky sea salt."
+      },
+
+      // ---- "COOK FROM OUR KITCHEN" RECIPES (28..39 — Encoded From Actual Home Fridge, Freezer & Pantry Stock!) ----
+      {
+        id: 28, slot: "breakfast", title: "Clean Simple Eats Kale-Berry-Banana Power Smoothie",
+        prepMin: 4, protG: 38, fiberG: 7, kcal: 365, tags: ["pantry", "fast20", "gf"],
+        ings: [["Power Smoothie kale-berry-banana blend", 16, "oz", "Produce"], ["Clean Simple Eats protein powder", 4, "scoops", "Pantry & Grains"], ["Ultra-filtered 2% milk", 32, "oz", "Dairy & Fridge"]],
+        steps: "Blend ultra-filtered 2% milk, frozen kale-spinach-blueberry-banana smoothie blend, and Clean Simple Eats protein for 45 seconds until thick and creamy."
+      },
+      {
+        id: 29, slot: "breakfast", title: "Kodiak Protein Waffles w/ Fresh Berries & Vanilla Greek Yogurt",
+        prepMin: 10, protG: 31, fiberG: 6, kcal: 415, tags: ["pantry", "fast20"],
+        ings: [["Kodiak flapjack & waffle mix", 10, "oz", "Pantry & Grains"], ["Ultra-filtered 2% milk", 12, "oz", "Dairy & Fridge"], ["Eggs", 4, "ct", "Dairy & Fridge"], ["Vanilla Greek yogurt (15g P)", 12, "oz", "Dairy & Fridge"], ["Fresh raspberries & strawberries", 12, "oz", "Produce"]],
+        steps: "Whisk Kodiak mix with ultra-filtered milk and eggs, cook golden waffles or pancakes, and top with vanilla Greek yogurt and fresh berries."
+      },
+      {
+        id: 30, slot: "breakfast", title: "Toasted Everything Bagel Egg, HoneyBaked Ham & Cheddar Melt",
+        prepMin: 8, protG: 32, fiberG: 4, kcal: 430, tags: ["pantry", "fast20"],
+        ings: [["Everything bagels", 4, "ct", "Pantry & Grains"], ["Eggs", 8, "ct", "Dairy & Fridge"], ["HoneyBaked ham", 8, "oz", "Proteins"], ["Sargento 4-State sharp cheddar", 4, "oz", "Dairy & Fridge"], ["Mandarin oranges", 4, "ct", "Produce"]],
+        steps: "Toast everything bagels, layer warm HoneyBaked ham, soft-folded eggs, and melted 4-State sharp cheddar; serve with mandarin oranges."
+      },
+      {
+        id: 31, slot: "lunch", title: "Crispy Chicken Chunk, Feta & Berry-Crunch Italian Chopped Bowl",
+        prepMin: 12, protG: 36, fiberG: 5, kcal: 445, tags: ["pantry", "fast20"],
+        ings: [["Lightly breaded chicken breast chunks", 18, "oz", "Proteins"], ["Alouette crumbled feta", 4, "oz", "Dairy & Fridge"], ["Baby carrots & crisper greens", 12, "oz", "Produce"], ["Fresh raspberries & strawberries", 8, "oz", "Produce"], ["Wish-Bone Italian dressing", 4, "tbsp", "Pantry & Grains"]],
+        steps: "Crisp lightly breaded chicken chunks for 9 min, slice over crunchy veggies, baby carrots, berries, and crumbled feta; drizzle lightly with Italian dressing."
+      },
+      {
+        id: 32, slot: "lunch", title: "90-Sec Bibigo Rice, Rotisserie Chicken & Sweet Corn Fiesta Bowl",
+        prepMin: 6, protG: 39, fiberG: 6, kcal: 475, tags: ["pantry", "fast20", "gf"],
+        ings: [["Shredded rotisserie chicken", 20, "oz", "Proteins"], ["Bibigo 90-sec sticky rice bowls", 4, "ct", "Pantry & Grains"], ["Birds Eye super sweet corn", 10, "oz", "Produce"], ["Mexican style shredded cheese", 4, "oz", "Dairy & Fridge"], ["Salsa", 8, "oz", "Pantry & Grains"]],
+        steps: "Warm Bibigo sticky rice bowls for 90 seconds, top with warm shredded rotisserie chicken, steamed sweet corn, Mexican cheese, and salsa."
+      },
+      {
+        id: 33, slot: "lunch", title: "Toasted Artisan Ciabatta HoneyBaked Ham Melt & Tomato Soup",
+        prepMin: 10, protG: 33, fiberG: 5, kcal: 465, tags: ["pantry", "fast20"],
+        ings: [["Artisan ciabatta or bakery bread", 8, "slices", "Pantry & Grains"], ["HoneyBaked ham", 16, "oz", "Proteins"], ["Sargento 4-State sharp cheddar", 4, "oz", "Dairy & Fridge"], ["Campbell's creamy tomato soup", 2, "cans", "Pantry & Grains"], ["Baby carrots & crisper greens", 10, "oz", "Produce"]],
+        steps: "Press HoneyBaked ham and sharp cheddar on ciabatta brushed with a touch of Kerrygold butter until melty; pair with warm tomato soup and carrots."
+      },
+      {
+        id: 34, slot: "dinner", title: "18-Min Brami Lupini Protein Pasta & Rao's Marinara Chicken Skillet",
+        prepMin: 18, protG: 45, fiberG: 11, kcal: 535, tags: ["pantry", "fast20"],
+        ings: [["Brami lupini protein pasta (21g P)", 12, "oz", "Pantry & Grains"], ["Rao's Homemade marinara sauce", 22, "oz", "Pantry & Grains"], ["Shredded rotisserie chicken", 18, "oz", "Proteins"], ["Shredded mozzarella & Parmesan", 5, "oz", "Dairy & Fridge"], ["Frozen garlic bread", 4, "slices", "Pantry & Grains"]],
+        steps: "Boil Brami protein pasta 8 min, toss in a skillet with Rao's marinara and rotisserie chicken, blanket with mozzarella & Parmesan, and serve with warm garlic bread."
+      },
+      {
+        id: 35, slot: "dinner", title: "15-Min Crispy Chicken, Cheesy Broccoli Rice & Cauliflower Medley",
+        prepMin: 15, protG: 38, fiberG: 6, kcal: 480, tags: ["pantry", "fast20", "gentle"],
+        ings: [["Lightly breaded chicken breast chunks", 20, "oz", "Proteins"], ["Birds Eye cheesy rice & broccoli", 20, "oz", "Produce"], ["Frozen riced cauliflower", 12, "oz", "Produce"], ["Shredded mozzarella & Parmesan", 2, "oz", "Dairy & Fridge"]],
+        steps: "Lifesaver meal: crisp chicken chunks while steaming cheesy rice & broccoli mixed with riced cauliflower for extra veggies; finish with grated Parmesan."
+      },
+      {
+        id: 36, slot: "dinner", title: "Instant-Pot / Slow-Cooker Salsa-Cheddar Chicken & Brown Rice Bowls",
+        prepMin: 15, protG: 41, fiberG: 7, kcal: 510, tags: ["pantry", "fast20", "gf"],
+        ings: [["Shredded rotisserie chicken", 22, "oz", "Proteins"], ["Organic long-grain brown rice", 14, "oz", "Pantry & Grains"], ["Salsa", 12, "oz", "Pantry & Grains"], ["Birds Eye super sweet corn", 10, "oz", "Produce"], ["Mexican style shredded cheese", 4, "oz", "Dairy & Fridge"]],
+        steps: "Warm chicken with salsa, Kinder's seasoning, and sweet corn in the Instant Pot or skillet; spoon over organic brown rice (or 90-sec Bibigo rice) with Mexican cheese."
+      },
+      {
+        id: 37, slot: "dinner", title: "Golden Hash Brown, HoneyBaked Ham & Cheddar Egg Skillet",
+        prepMin: 18, protG: 36, fiberG: 5, kcal: 495, tags: ["pantry", "fast20", "gf"],
+        ings: [["Shredded hash browns", 16, "oz", "Produce"], ["HoneyBaked ham", 14, "oz", "Proteins"], ["Eggs", 8, "ct", "Dairy & Fridge"], ["Sargento 4-State sharp cheddar", 4, "oz", "Dairy & Fridge"], ["Fresh raspberries & strawberries", 10, "oz", "Produce"]],
+        steps: "Crisp shredded hash browns in a skillet with Kerrygold butter, fold in diced HoneyBaked ham, top with eggs and sharp cheddar until set, and serve with fresh berries."
+      },
+      {
+        id: 38, slot: "snack", title: "Vanilla Greek Yogurt, Fresh Raspberries & Kodiak Bar Crunch",
+        prepMin: 2, protG: 22, fiberG: 5, kcal: 235, tags: ["pantry", "fast20"],
+        ings: [["Vanilla Greek yogurt (15g P)", 16, "oz", "Dairy & Fridge"], ["Fresh raspberries & strawberries", 8, "oz", "Produce"], ["Kodiak chewy granola bars", 2, "ct", "Pantry & Grains"]],
+        steps: "Spoon 15g-protein vanilla Greek yogurt into bowls, top with fresh raspberries, and crumble half a Kodiak chewy bar over top."
+      },
+      {
+        id: 39, slot: "snack", title: "Mozzarella String Cheese, Triscuits, Green Grapes & Baby Carrots",
+        prepMin: 2, protG: 14, fiberG: 5, kcal: 225, tags: ["pantry", "fast20"],
+        ings: [["Mozzarella string cheese", 4, "ct", "Dairy & Fridge"], ["Triscuit whole-grain crackers", 4, "oz", "Pantry & Grains"], ["Red or green grapes", 10, "oz", "Produce"], ["Baby carrots & crisper greens", 8, "oz", "Produce"]],
+        steps: "Quick bistro snack plate: pair mozzarella string cheese and crunchy Triscuits with chilled green grapes and baby carrots."
       }
     ];
+
+    // ---- Encoded Home Kitchen Inventory (48 Items From Household Fridge, Freezer & Pantry Photos) ----
+    var HOME_PANTRY_CATALOG = [
+      // Fridge, Dairy & Fresh Produce (16)
+      { id: "milk_uf", zone: "Fridge & Dairy", label: "Ultra-Filtered 2% Milk (+50% P)", match: ["ultra-filtered 2% milk", "unsweetened almond or dairy milk", "unsweetened almond milk"] },
+      { id: "milk_vitd", zone: "Fridge & Dairy", label: "Whole Vitamin D Milk", match: ["whole milk"] },
+      { id: "greek_yog", zone: "Fridge & Dairy", label: "Vanilla Greek Yogurt (15g P) & Pouches", match: ["vanilla greek yogurt (15g p)", "plain greek yogurt"] },
+      { id: "eggs", zone: "Fridge & Dairy", label: "Large Eggs", match: ["eggs"] },
+      { id: "rotis_chk", zone: "Fridge & Dairy", label: "Rotisserie Chicken", match: ["shredded rotisserie chicken", "cooked chicken breast", "grilled chicken strips"] },
+      { id: "raos_mar", zone: "Fridge & Dairy", label: "Rao's Homemade Marinara & Tomato Paste", match: ["rao's homemade marinara sauce", "no-sugar marinara sauce"] },
+      { id: "ched_4st", zone: "Fridge & Dairy", label: "Sargento 4-State Sharp Cheddar & Cubes", match: ["sargento 4-state sharp cheddar", "shredded sharp cheddar", "cheddar cheese slices"] },
+      { id: "mex_mozz", zone: "Fridge & Dairy", label: "Mexican Blend & Shredded Mozzarella", match: ["mexican style shredded cheese", "shredded mozzarella & parmesan", "fresh mozzarella pearls"] },
+      { id: "string_chz", zone: "Fridge & Dairy", label: "Mozzarella String Cheese", match: ["mozzarella string cheese"] },
+      { id: "feta_parm", zone: "Fridge & Dairy", label: "Alouette Feta & Grated Parmesan", match: ["alouette crumbled feta", "crumbled feta cheese", "parmesan cheese", "goat cheese or feta"] },
+      { id: "cream_chz", zone: "Fridge & Dairy", label: "Philadelphia Whipped Cream Cheese", match: ["cream cheese"] },
+      { id: "berries", zone: "Fridge & Dairy", label: "Fresh Raspberries & Strawberries", match: ["fresh raspberries & strawberries", "fresh mixed berries", "fresh raspberries"] },
+      { id: "grapes_cit", zone: "Fridge & Dairy", label: "Green Grapes & Mandarin Oranges", match: ["red or green grapes", "mandarin oranges"] },
+      { id: "carrots", zone: "Fridge & Dairy", label: "Baby Carrots & Crisper Veggies", match: ["baby carrots & crisper greens", "baby carrots & bell pepper strips"] },
+      { id: "salsa_drs", zone: "Fridge & Dairy", label: "Salsa & Dressings (Italian / Chick-fil-A / Ranch)", match: ["salsa", "salsa + lime dressing", "salsa & taco seasoning", "wish-bone italian dressing"] },
+      { id: "drinks_pop", zone: "Fridge & Dairy", label: "Poppi Prebiotic Sodas & Berry Smoothie Drink", match: ["poppi"] },
+
+      // Kitchen & Upright Freezers (12)
+      { id: "chk_chunks", zone: "Freezers", label: "Lightly Breaded Chicken Breast Chunks", match: ["lightly breaded chicken breast chunks"] },
+      { id: "hb_ham", zone: "Freezers", label: "HoneyBaked Ham", match: ["honeybaked ham"] },
+      { id: "sm_blend", zone: "Freezers", label: "Power Smoothie Kale-Berry-Banana & Frozen Berries", match: ["power smoothie kale-berry-banana blend", "frozen mixed berries"] },
+      { id: "sweet_corn", zone: "Freezers", label: "Birds Eye Super Sweet Corn", match: ["birds eye super sweet corn", "roasted corn"] },
+      { id: "broc_rice", zone: "Freezers", label: "Birds Eye Cheesy Rice & Broccoli", match: ["birds eye cheesy rice & broccoli"] },
+      { id: "riced_caul", zone: "Freezers", label: "Frozen Riced Cauliflower", match: ["frozen riced cauliflower"] },
+      { id: "peel_gar", zone: "Freezers", label: "Spice World Peeled Garlic", match: ["garlic"] },
+      { id: "hash_brn", zone: "Freezers", label: "Shredded Hash Browns & Waffle Fries", match: ["shredded hash browns"] },
+      { id: "art_bread", zone: "Freezers", label: "Artisan Ciabatta, Bakery & Whole-Grain Bread", match: ["artisan ciabatta or bakery bread", "whole-grain or sourdough bread", "sprouted whole-grain bread"] },
+      { id: "ev_bagels", zone: "Freezers", label: "Everything Bagels & Hawaiian Sweet Rolls", match: ["everything bagels"] },
+      { id: "gar_bread", zone: "Freezers", label: "Frozen Garlic Bread", match: ["frozen garlic bread"] },
+      { id: "kerrygold", zone: "Freezers", label: "Kerrygold Salted Irish & Sweet Butter", match: ["butter"] },
+
+      // Protein, Oats & Supplement Cabinet (10)
+      { id: "cse_prot", zone: "Protein & Fuel Cabinet", label: "Clean Simple Eats Protein Powders (3 Flavors)", match: ["clean simple eats protein powder", "vanilla protein powder", "vanilla protein powder or greek yogurt"] },
+      { id: "brami_sm", zone: "Protein & Fuel Cabinet", label: "Brami Strawberry-Banana Protein Smoothies", match: ["brami smoothie"] },
+      { id: "creatine_el", zone: "Protein & Fuel Cabinet", label: "Creatine Monohydrate & Electrolyte Packets", match: ["electrolytes"] },
+      { id: "rolled_oats", zone: "Protein & Fuel Cabinet", label: "Bob's Red Mill Whole-Grain Rolled Oats", match: ["rolled oats"] },
+      { id: "brown_rice", zone: "Protein & Fuel Cabinet", label: "Organic Long-Grain Brown Rice", match: ["organic long-grain brown rice", "jasmine or brown rice", "cooked rice"] },
+      { id: "pb_nutella", zone: "Protein & Fuel Cabinet", label: "Peanut Butter & Hazelnut Spread", match: ["natural peanut butter", "almond butter"] },
+      { id: "manuka_hny", zone: "Protein & Fuel Cabinet", label: "Manuka Honey & Wild Ginger Super Honey", match: ["raw honey"] },
+      { id: "cocoa_rais", zone: "Protein & Fuel Cabinet", label: "100% Cocoa Powder & Sun-Maid Raisins", match: ["cocoa powder", "raisins"] },
+      { id: "gu_waffles", zone: "Protein & Fuel Cabinet", label: "GU Energy Waffles & Loose-Leaf Teas", match: ["energy waffles"] },
+      { id: "coffee_bn", zone: "Protein & Fuel Cabinet", label: "Mosaic & Deer Camp Whole-Bean Coffee", match: ["coffee"] },
+
+      // Basement Pantry & Counter Appliances (10)
+      { id: "brami_pasta", zone: "Pantry & Appliances", label: "Brami Lupini Protein Pasta (21g P, 9g Fiber)", match: ["brami lupini protein pasta (21g p)", "chickpea or whole-wheat pasta"] },
+      { id: "rigatoni_nd", zone: "Pantry & Appliances", label: "Barilla Al Bronzo Rigatoni & Egg Noodles", match: ["rigatoni", "egg noodles"] },
+      { id: "bibigo_rice", zone: "Pantry & Appliances", label: "Bibigo 90-Sec Sticky Rice Bowls & Minute Rice", match: ["bibigo 90-sec sticky rice bowls", "90-second pouch brown/jasmine rice", "cooked jasmine or brown rice"] },
+      { id: "kodiak_mix", zone: "Pantry & Appliances", label: "Kodiak Flapjack/Waffle Mix & Chewy Bars", match: ["kodiak flapjack & waffle mix", "kodiak chewy granola bars"] },
+      { id: "cheerios_p", zone: "Pantry & Appliances", label: "Cheerios Protein (Cinnamon) & BelVita", match: ["cheerios protein"] },
+      { id: "beans_veg", zone: "Pantry & Appliances", label: "Bulk Pinto Beans & Canned Green Beans", match: ["trimmed green beans", "black beans", "black beans (rinsed)"] },
+      { id: "tom_soup", zone: "Pantry & Appliances", label: "Campbell's Creamy Tomato Soup", match: ["campbell's creamy tomato soup"] },
+      { id: "triscuits", zone: "Pantry & Appliances", label: "Triscuit Whole-Grain Crackers & Applesauce", match: ["triscuit whole-grain crackers"] },
+      { id: "kinders_sp", zone: "Pantry & Appliances", label: "Kinder's Buttery Blend, Basil & Pink Salt", match: ["italian herbs"] },
+      { id: "appliances", zone: "Pantry & Appliances", label: "Instant Pot, Slow Cooker & Stand Mixer", match: [] }
+    ];
+
+    function buildKitchenPantryWeekMeals() {
+      return [
+        [28, 32, 34, 38],
+        [29, 31, 36, 39],
+        [30, 33, 35, 38],
+        [28, 31, 37, 26],
+        [29, 32, 34, 39],
+        [30, 33, 36, 38],
+        [28, 9,  35, 39]
+      ];
+    }
 
     // ---- 6 Flexible 20-35 Min Home + Walking Workouts ----
     var WORKOUT_LIBRARY = [
@@ -1436,6 +1616,8 @@
         woGear: "db",
         soundOn: true,
         hideCheckedGroc: false,
+        hidePantryGroc: false,
+        pantryOffMap: {},
         targetProt: 105,
         targetFiber: 28,
         targetWater: 8,
@@ -1515,10 +1697,33 @@
 
     function getDaySlotRecipeId(dayIdx, slotIdx) {
       if (state.gentleDays[dayIdx] && slotIdx === 2) {
-        return (dayIdx & 1) === 0 ? 20 : 21;
+        return (dayIdx % 3) === 0 ? 35 : ((dayIdx & 1) === 0 ? 20 : 21);
       }
       var row = state.weekMeals[dayIdx] || [0, 7, 14, 22];
       return row[slotIdx];
+    }
+
+    function findStockedPantryMatch(ingName) {
+      var low = String(ingName || "").trim().toLowerCase();
+      if (!low) return null;
+      var offMap = state.pantryOffMap || {};
+      for (var i = 0; i < HOME_PANTRY_CATALOG.length; i++) {
+        var item = HOME_PANTRY_CATALOG[i];
+        if (offMap[item.id]) continue;
+        for (var m = 0; m < item.match.length; m++) {
+          if (item.match[m] === low) return item;
+        }
+      }
+      return null;
+    }
+
+    function countRecipeStockedIngs(rec) {
+      var ings = (rec && rec.ings) ? rec.ings : [];
+      var have = 0;
+      for (var i = 0; i < ings.length; i++) {
+        if (findStockedPantryMatch(ings[i][0])) have++;
+      }
+      return { have: have, total: ings.length, allInStock: ings.length > 0 && have === ings.length };
     }
 
     function getWorkoutById(woId) {
@@ -1856,6 +2061,7 @@
         var dKey = d + "_" + s;
         var isOpen = Boolean(openDrawerMap[dKey]);
         var ingNames = (rec.ings || []).map(function (ig) { return ig[0]; }).join(" • ");
+        var stInfo = countRecipeStockedIngs(rec);
 
         cards.push(
           '<div class="meal-slot-card' + (isDone ? " checked" : "") + '">' +
@@ -1864,7 +2070,10 @@
                 '<div class="meal-type-lbl">' + SLOT_LABELS[s] + (isGentle && s === 2 ? " • 15-MIN LIFESAVER" : "") + '</div>' +
                 '<div class="meal-title">' + rec.title + '</div>' +
               '</div>' +
-              '<span class="badge b-teal mono">' + rec.prepMin + ' min • ' + rec.protG + 'g P</span>' +
+              '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+                (stInfo.allInStock ? '<span class="badge b-em">🏡 All At Home</span>' : (stInfo.have > 0 ? ('<span class="badge b-amb">🏡 ' + stInfo.have + '/' + stInfo.total + ' Home</span>') : '')) +
+                '<span class="badge b-teal mono">' + rec.prepMin + ' min • ' + rec.protG + 'g P</span>' +
+              '</div>' +
             '</div>' +
             '<div class="meal-meta">' +
               '<span>Fiber: <strong>' + rec.fiberG + 'g</strong></span>' +
@@ -1981,24 +2190,67 @@
       if ($("weekPlanGrid")) $("weekPlanGrid").innerHTML = html.join("");
     }
 
+    function renderPantryDrawer() {
+      var offMap = state.pantryOffMap || {};
+      var activeStock = 0;
+      for (var c = 0; c < HOME_PANTRY_CATALOG.length; c++) {
+        if (!offMap[HOME_PANTRY_CATALOG[c].id]) activeStock++;
+      }
+      setText("btnTogglePantryDrawer", "🏡 Kitchen Stock (" + activeStock + "/" + HOME_PANTRY_CATALOG.length + ")");
+      var box = $("pantryZonesBox");
+      if (!box) return;
+      var zones = ["Fridge & Dairy", "Freezers", "Protein & Fuel Cabinet", "Pantry & Appliances"];
+      var html = [];
+      for (var z = 0; z < zones.length; z++) {
+        var zName = zones[z];
+        var pills = [];
+        for (var i = 0; i < HOME_PANTRY_CATALOG.length; i++) {
+          var it = HOME_PANTRY_CATALOG[i];
+          if (it.zone !== zName) continue;
+          var inStock = !offMap[it.id];
+          pills.push(
+            '<button type="button" class="fbk-pill' + (inStock ? " active-up" : " active-down") + '" data-pantryid="' + it.id + '" title="Tap to toggle In Stock vs Out / Need to Buy">' +
+              (inStock ? "✓ " : "🛒 ") + it.label +
+            '</button>'
+          );
+        }
+        html.push(
+          '<div>' +
+            '<div style="font-size:11px;font-weight:800;color:var(--teal);text-transform:uppercase;margin-bottom:4px;">' + zName + '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + pills.join("") + '</div>' +
+          '</div>'
+        );
+      }
+      box.innerHTML = html.join("");
+    }
+
     function renderGroceryTab() {
+      renderPantryDrawer();
       var map = aggregateWeeklyGroceries(state.weekMeals, state.servings, state.extraGroceries);
       var aislesOrder = ["Produce", "Proteins", "Dairy & Fridge", "Pantry & Grains", "Household & Extras"];
       var grouped = {};
       for (var a = 0; a < aislesOrder.length; a++) grouped[aislesOrder[a]] = [];
 
       var keys = Object.keys(map);
-      var totalCount = 0, checkedCount = 0;
+      var totalCount = 0, checkedCount = 0, atHomeCount = 0;
       for (var i = 0; i < keys.length; i++) {
         var it = map[keys[i]];
+        it.pantryMatch = it.isExtra ? null : findStockedPantryMatch(it.name);
+        if (it.pantryMatch) atHomeCount++;
         totalCount++;
         if (state.grocChecks[it.key]) checkedCount++;
         if (!grouped[it.aisle]) grouped[it.aisle] = [];
         grouped[it.aisle].push(it);
       }
 
-      setText("grocSubtitle", "Scaled for " + state.servings + " serving(s) • " + checkedCount + " of " + totalCount + " items in cart");
+      var needToBuy = Math.max(0, totalCount - atHomeCount);
+      setText("grocSubtitle", "Scaled for " + state.servings + " serving(s) • " + atHomeCount + " already at home 🏡 • " + needToBuy + " to grab at store (" + checkedCount + " in cart)");
       setText("btnToggleHideChecked", "Hide Checked: " + (state.hideCheckedGroc ? "On" : "Off"));
+      var hpBtn = $("btnToggleHidePantry");
+      if (hpBtn) {
+        hpBtn.textContent = "🏡 Hide 'At Home': " + (state.hidePantryGroc ? "On" : "Off");
+        hpBtn.classList.toggle("active", Boolean(state.hidePantryGroc));
+      }
 
       var cards = [];
       for (var ai = 0; ai < aislesOrder.length; ai++) {
@@ -2011,6 +2263,7 @@
           var g = list[r];
           var isChk = Boolean(state.grocChecks[g.key]);
           if (state.hideCheckedGroc && isChk) continue;
+          if (state.hidePantryGroc && g.pantryMatch) continue;
           var qtyStr = fmtQtyTenths(g.qtyTenths, g.unit);
           rows.push(
             '<label class="groc-item' + (isChk ? " done-item" : "") + '">' +
@@ -2018,6 +2271,7 @@
               '<div class="groc-lbl" style="flex:1;">' +
                 '<strong>' + g.name + '</strong>' +
                 (qtyStr ? (' <span class="mono" style="color:var(--teal);font-size:12px;">(' + qtyStr + ')</span>') : '') +
+                (g.pantryMatch ? (' <span class="badge b-em" style="margin-left:4px;">🏡 At Home</span>') : '') +
               '</div>' +
               (g.isExtra
                 ? ('<button type="button" class="btn-sec" style="padding:2px 7px;font-size:11px;" data-rmextra="' + g.extraIdx + '">×</button>')
@@ -2029,9 +2283,9 @@
           '<div class="aisle-box">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
               '<h3>' + aName + '</h3>' +
-              '<span class="badge b-teal mono">' + list.length + ' items</span>' +
+              '<span class="badge b-teal mono">' + rows.length + '/' + list.length + ' shown</span>' +
             '</div>' +
-            (rows.length ? rows.join("") : '<div style="font-size:12px;color:var(--muted);">All items checked in this aisle ✓</div>') +
+            (rows.length ? rows.join("") : '<div style="font-size:12px;color:var(--muted);">All items in this aisle are stocked at home or checked ✓</div>') +
           '</div>'
         );
       }
@@ -2199,10 +2453,11 @@
       var html = [];
       for (var i = 0; i < candidates.length; i++) {
         var r = candidates[i];
+        var stR = countRecipeStockedIngs(r);
         html.push(
           '<div class="subcard" style="display:flex;justify-content:space-between;align-items:center;gap:10px;' + (r.id === curId ? "border-color:var(--pri);" : "") + '">' +
             '<div>' +
-              '<div style="font-weight:700;color:var(--strong);">' + r.title + '</div>' +
+              '<div style="font-weight:700;color:var(--strong);">' + r.title + (stR.allInStock ? ' <span class="badge b-em">🏡 All At Home</span>' : '') + '</div>' +
               '<div style="font-size:12px;color:var(--muted);">' + r.prepMin + ' min • ' + r.protG + 'g Protein • ' + r.fiberG + 'g Fiber</div>' +
             '</div>' +
             '<button type="button" class="btn-pri" data-pickrec="' + r.id + '" style="flex-shrink:0;">Select</button>' +
@@ -2320,6 +2575,15 @@
     });
 
     // Tab 2: Weekly Meal Plan Events
+    $("btnLoadPantryWeek").addEventListener("click", function () {
+      state.weekMeals = buildKitchenPantryWeekMeals();
+      state.dietFilter = "pantry";
+      state.gentleDays = [false, false, false, false, false, false, false];
+      saveState();
+      renderAll();
+      showToast("Loaded 7-day 'Cook From Our Kitchen' menu from your stocked fridge, freezer & pantry! 🏡");
+    });
+
     $("btnMenuNext").addEventListener("click", function () {
       state.menuSeedU32 = weylStepFwd(state.menuSeedU32 || DEFAULT_SEED_U32);
       state.menuStep = (state.menuStep || 0) + 1;
@@ -2445,6 +2709,36 @@
       renderGroceryTab();
     });
 
+    $("btnToggleHidePantry").addEventListener("click", function () {
+      state.hidePantryGroc = !state.hidePantryGroc;
+      saveState();
+      renderGroceryTab();
+      showToast(state.hidePantryGroc ? "Hiding ingredients already stocked in Our Kitchen 🏡" : "Showing all weekly ingredients");
+    });
+
+    $("btnTogglePantryDrawer").addEventListener("click", function () {
+      var dr = $("pantryStockDrawer");
+      if (dr) dr.classList.toggle("hidden");
+    });
+
+    $("btnRestoreAllPantry").addEventListener("click", function () {
+      state.pantryOffMap = {};
+      saveState();
+      renderAll();
+      showToast("Marked all 48 kitchen inventory items In Stock ✓");
+    });
+
+    $("pantryZonesBox").addEventListener("click", function (e) {
+      var pill = e.target && e.target.closest ? e.target.closest("button[data-pantryid]") : null;
+      if (!pill) return;
+      var pid = pill.getAttribute("data-pantryid");
+      if (!state.pantryOffMap || typeof state.pantryOffMap !== "object") state.pantryOffMap = {};
+      if (state.pantryOffMap[pid]) delete state.pantryOffMap[pid];
+      else state.pantryOffMap[pid] = true;
+      saveState();
+      renderAll();
+    });
+
     $("btnClearGroceryChecks").addEventListener("click", function () {
       state.grocChecks = {};
       saveState();
@@ -2461,9 +2755,10 @@
         var sub = [];
         for (var i = 0; i < keys.length; i++) {
           var it = map[keys[i]];
-          if (it.aisle === aisles[a] && !state.grocChecks[it.key]) {
+          var pMatch = it.isExtra ? null : findStockedPantryMatch(it.name);
+          if (it.aisle === aisles[a] && !state.grocChecks[it.key] && !(state.hidePantryGroc && pMatch)) {
             var q = fmtQtyTenths(it.qtyTenths, it.unit);
-            sub.push("[ ] " + it.name + (q ? (" (" + q + ")") : ""));
+            sub.push("[ ] " + it.name + (q ? (" (" + q + ")") : "") + (pMatch ? " [Have at Home]" : ""));
           }
         }
         if (sub.length) {
@@ -2786,7 +3081,17 @@
           return { allOk: false, count: 5 };
         }
       }
-      return { allOk: true, count: 5 };
+      // 5. Verify 48-item encoded Home Kitchen Inventory & 12 Pantry-Ready 0-Shop Recipes (28..39)
+      if (HOME_PANTRY_CATALOG.length !== 48 || BUILTIN_RECIPES.length !== 40) return { allOk: false, count: 6 };
+      for (var pr = 28; pr <= 39; pr++) {
+        var pRec = getRecipeById(pr);
+        var stCheck = countRecipeStockedIngs(pRec);
+        if (!stCheck.allInStock) return { allOk: false, count: 6 };
+      }
+      var pSample = { weekMeals: buildKitchenPantryWeekMeals(), woFreq: 4, servings: 4, woGear: "db" };
+      var pDec = decodeAndHealPlanSharePacket(encodePlanSharePacket(pSample));
+      if (pDec.weekMeals[0][0] !== 28 || pDec.weekMeals[0][2] !== 34) return { allOk: false, count: 6 };
+      return { allOk: true, count: 6 };
     };
 
     // Boot
